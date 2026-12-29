@@ -8,6 +8,10 @@ import 'package:adhan/adhan.dart';
 import 'package:intl/intl.dart' hide TextDirection;
 import 'package:flutter_compass/flutter_compass.dart';
 import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
 import 'theme.dart';
 import 'duaa_data.dart';
 import 'cities_data.dart';
@@ -26,18 +30,115 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
   double _lng = 39.8262;
   int _selectedCategoryIndex = 0;
   int _tasbihCount = 0;
-  
+  bool _notificationsEnabled = true;
+
   late PrayerTimes _prayerTimes;
   late double _qiblaDirection;
   Timer? _countdownTimer;
   String _nextPrayerName = '';
   String _remainingTimeText = '00:00:00';
 
+  final FlutterLocalNotificationsPlugin _notificationsPlugin = FlutterLocalNotificationsPlugin();
+
   @override
   void initState() {
     super.initState();
-        _updateCalculations();
+    _updateCalculations();
+    _initStorageAndNotifications();
     _startCountdown();
+  }
+
+  Future<void> _initStorageAndNotifications() async {
+    tz.initializeTimeZones();
+    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const initSettings = InitializationSettings(android: androidSettings);
+    await _notificationsPlugin.initialize(initSettings);
+
+    final androidImpl = _notificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    await androidImpl?.requestNotificationsPermission();
+
+    final prefs = await SharedPreferences.getInstance();
+    final savedCity = prefs.getString('saved_city_name');
+    final savedLat = prefs.getDouble('saved_city_lat');
+    final savedLng = prefs.getDouble('saved_city_lng');
+    final savedNotif = prefs.getBool('prayer_notif_enabled') ?? true;
+
+    if (mounted) {
+      setState(() {
+        if (savedCity != null && savedLat != null && savedLng != null) {
+          _cityName = savedCity;
+          _lat = savedLat;
+          _lng = savedLng;
+        }
+        _notificationsEnabled = savedNotif;
+        _updateCalculations();
+      });
+    }
+    await _schedulePrayerNotifications();
+  }
+
+  Future<void> _saveCity(String name, double lat, double lng) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('saved_city_name', name);
+    await prefs.setDouble('saved_city_lat', lat);
+    await prefs.setDouble('saved_city_lng', lng);
+  }
+
+  Future<void> _toggleNotifications() async {
+    final newValue = !_notificationsEnabled;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('prayer_notif_enabled', newValue);
+    setState(() => _notificationsEnabled = newValue);
+    await _schedulePrayerNotifications();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(newValue ? 'تم تفعيل تنبيهات الصلاة لمدينة $_cityName 🔔' : 'تم إيقاف تنبيهات الصلاة 🔕', style: GoogleFonts.cairo()),
+          backgroundColor: AppColors.primaryEmerald,
+        ),
+      );
+    }
+  }
+  Future<void> _schedulePrayerNotifications() async {
+    await _notificationsPlugin.cancelAll();
+    if (!_notificationsEnabled) return;
+
+    final now = DateTime.now();
+    final prayers = [
+      {'id': 1, 'name': 'الفجر', 'time': _prayerTimes.fajr},
+      {'id': 2, 'name': 'الظهر', 'time': _prayerTimes.dhuhr},
+      {'id': 3, 'name': 'العصر', 'time': _prayerTimes.asr},
+      {'id': 4, 'name': 'المغرب', 'time': _prayerTimes.maghrib},
+      {'id': 5, 'name': 'العشاء', 'time': _prayerTimes.isha},
+    ];
+
+    const androidDetails = AndroidNotificationDetails(
+      'prayer_times_channel',
+      'مواقيت الصلاة',
+      channelDescription: 'تنبيهات أوقات الصلاة اليومية',
+      importance: Importance.max,
+      priority: Priority.high,
+      playSound: true,
+    );
+    const notifDetails = NotificationDetails(android: androidDetails);
+
+    for (final p in prayers) {
+      DateTime scheduled = p['time'] as DateTime;
+      if (scheduled.isBefore(now)) {
+        scheduled = scheduled.add(const Duration(days: 1));
+      }
+      final tzTime = tz.TZDateTime.from(scheduled, tz.local);
+      await _notificationsPlugin.zonedSchedule(
+        p['id'] as int,
+        'حان الآن موعد صلاة ${p['name']}',
+        'توقيت الصلاة في $_cityName',
+        tzTime,
+        notifDetails,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+        matchDateTimeComponents: DateTimeComponents.time,
+      );
+    }
   }
 
   @override
@@ -85,12 +186,12 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
     final params = CalculationMethod.muslim_world_league.getParameters();
     _prayerTimes = PrayerTimes.today(coordinates, params);
     _qiblaDirection = Qibla(coordinates).direction;
-    
   }
 
   String _formatTime(DateTime time) {
     return DateFormat('hh:mm a', 'ar').format(time);
   }
+
   void _showCitySearchDialog() {
     final searchController = TextEditingController();
     List<WorldCity> displayedCities = List.from(kDefaultCities);
@@ -160,14 +261,16 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
                         leading: const Icon(Icons.location_on, color: AppColors.primaryEmerald),
                         title: Text(city.name, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
                         subtitle: Text(city.country),
-                        onTap: () {
+                        onTap: () async {
                           setState(() {
                             _cityName = city.name;
                             _lat = city.lat;
                             _lng = city.lng;
                             _updateCalculations();
                           });
-                          Navigator.pop(context);
+                          await _saveCity(city.name, city.lat, city.lng);
+                          await _schedulePrayerNotifications();
+                          if (context.mounted) Navigator.pop(context);
                         },
                       );
                     },
@@ -180,7 +283,6 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
       ),
     );
   }
-
   Future<void> _showQiblaDialog() async {
     if (!mounted) return;
     showDialog(
@@ -282,6 +384,11 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
                       ),
                       Row(
                         children: [
+                          IconButton(
+                            onPressed: _toggleNotifications,
+                            tooltip: 'تنبيهات الصلاة',
+                            icon: Icon(_notificationsEnabled ? Icons.notifications_active : Icons.notifications_off, color: _notificationsEnabled ? AppColors.accentGold : Colors.white54, size: 22),
+                          ),
                           ElevatedButton.icon(
                             onPressed: _showQiblaDialog,
                             icon: const Icon(Icons.explore, size: 16, color: AppColors.primaryDark),

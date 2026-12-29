@@ -1,7 +1,7 @@
 name: noor_studio
 description: Compagnon islamique et studio de creation de cartes.
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.0+2
 
 environment:
   sdk: '>=3.2.0 <4.0.0'
@@ -19,7 +19,10 @@ dependencies:
   share_plus: ^10.0.0
   google_mobile_ads: ^5.3.1
   flutter_compass: ^0.8.1
-  http: ^1.7.0
+  http: ^1.2.2
+  shared_preferences: ^2.3.2
+  flutter_local_notifications: ^17.2.3
+  timezone: ^0.9.4
 
 dev_dependencies:
   flutter_test:
