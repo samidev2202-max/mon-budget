@@ -375,7 +375,7 @@
     },
     {
       "name": "sensors_plus",
-      "rootUri": "file:///home/codespace/.pub-cache/hosted/pub.dev/sensors_plus-7.1.1",
+      "rootUri": "file:///home/codespace/.pub-cache/hosted/pub.dev/sensors_plus-6.1.0",
       "packageUri": "lib/",
       "languageVersion": "3.3"
     },
@@ -596,7 +596,7 @@
       "languageVersion": "3.2"
     }
   ],
-  "generated": "2026-12-29T22:12:53.885619Z",
+  "generated": "2026-12-29T22:20:37.380899Z",
   "generator": "pub",
   "generatorVersion": "3.5.4",
   "flutterRoot": "file:///workspaces/mon-budget/flutter",

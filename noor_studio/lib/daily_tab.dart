@@ -343,7 +343,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
                 );
               }
               final event = snapshot.data!;
-              double heading = math.atan2(-event.x, event.y) * (180 / math.pi);
+              double heading = (math.atan2(-event.x, event.y) * (180 / math.pi)) + 180;
               double normalizedHeading = (heading + 360) % 360;
               double diff = (_qiblaDirection - normalizedHeading + 540) % 360 - 180;
               bool isAligned = diff.abs() < 10.0;
