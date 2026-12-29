@@ -167,7 +167,6 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
         tzTime,
         notifDetails,
         androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
         matchDateTimeComponents: DateTimeComponents.time,
       );
     }
