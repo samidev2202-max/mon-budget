@@ -1,3 +1,4 @@
+import 'package:geolocator/geolocator.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'dart:async';
 import 'dart:convert';
@@ -322,8 +323,26 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
   }
 
   Future<void> _showQiblaDialog() async {
-    await Permission.locationWhenInUse.request();
+    final perm = await Permission.locationWhenInUse.request();
+    if (perm.isGranted) {
+      try {
+        final pos = await Geolocator.getCurrentPosition(
+          locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium, timeLimit: Duration(seconds: 4)),
+        );
+        if (mounted) {
+          setState(() {
+            _lat = pos.latitude;
+            _lng = pos.longitude;
+            if (_cityName == 'مكة المكرمة') _cityName = 'موقعي الحالي (GPS)';
+            _updateCalculations();
+          });
+          await _saveCity(_cityName, _lat, _lng);
+        }
+      } catch (_) {}
+    }
     if (!mounted) return;
+    double? smoothHeading;
+
     showDialog(
       context: context,
       builder: (context) => AlertDialog(
@@ -333,7 +352,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
         content: SizedBox(
           height: 310,
           child: StreamBuilder<MagnetometerEvent>(
-            stream: magnetometerEventStream(),
+            stream: magnetometerEventStream(samplingPeriod: const Duration(milliseconds: 80)),
             builder: (context, snapshot) {
               final qiblaDeg = _toWesternDigits(_qiblaDirection.toStringAsFixed(0));
               if (!snapshot.hasData) {
@@ -349,10 +368,17 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
                 );
               }
               final event = snapshot.data!;
-              double heading = (math.atan2(-event.x, event.y) * (180 / math.pi)) + 180;
-              double normalizedHeading = (heading + 360) % 360;
+              double rawHeading = ((math.atan2(-event.x, event.y) * (180 / math.pi)) + 180) % 360;
+              if (smoothHeading == null) {
+                smoothHeading = rawHeading;
+              } else {
+                double delta = ((rawHeading - smoothHeading! + 540) % 360) - 180;
+                smoothHeading = (smoothHeading! + delta * 0.15 + 360) % 360;
+              }
+
+              double normalizedHeading = smoothHeading!;
               double diff = (_qiblaDirection - normalizedHeading + 540) % 360 - 180;
-              bool isAligned = diff.abs() < 10.0;
+              bool isAligned = diff.abs() < 8.0;
               double dialRotation = -normalizedHeading * (math.pi / 180);
               double qiblaAngleOnDial = _qiblaDirection * (math.pi / 180);
 
