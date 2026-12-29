@@ -27,7 +27,7 @@ jobs:
         working-directory: ./noor_studio
         run: |
           flutter pub get
-          flutter build apk --release --target-platform android-arm64
+          flutter build apk --release --no-shrink --target-platform android-arm64
           cp build/app/outputs/flutter-apk/app-release.apk ../noor-studio-v6.apk
 
       - name: Sauvegarder l'APK téléchargeable

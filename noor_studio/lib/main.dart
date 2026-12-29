@@ -10,7 +10,7 @@ import 'wallpapers_tab.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  MobileAds.instance.initialize().catchError((e) => debugPrint("AdMob error: $e"));
+  try { await MobileAds.instance.initialize(); } catch (e) { debugPrint("AdMob error: $e"); }
     runApp(const NoorStudioApp());
 }
 
