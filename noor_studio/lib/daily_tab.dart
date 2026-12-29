@@ -9,8 +9,9 @@ import 'package:intl/intl.dart' hide TextDirection;
 import 'package:flutter_compass/flutter_compass.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:permission_handler/permission_handler.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/data/latest_all.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 import 'theme.dart';
 import 'duaa_data.dart';
@@ -48,6 +49,15 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
     _startCountdown();
   }
 
+  String _toWesternDigits(String input) {
+    const arabic = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
+    const western = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
+    for (int i = 0; i < arabic.length; i++) {
+      input = input.replaceAll(arabic[i], western[i]);
+    }
+    return input;
+  }
+
   Future<void> _initStorageAndNotifications() async {
     tz.initializeTimeZones();
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -56,6 +66,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
 
     final androidImpl = _notificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
     await androidImpl?.requestNotificationsPermission();
+    await androidImpl?.requestExactAlarmsPermission();
 
     final prefs = await SharedPreferences.getInstance();
     final savedCity = prefs.getString('saved_city_name');
@@ -89,16 +100,37 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('prayer_notif_enabled', newValue);
     setState(() => _notificationsEnabled = newValue);
-    await _schedulePrayerNotifications();
-    if (mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(newValue ? 'تم تفعيل تنبيهات الصلاة لمدينة $_cityName 🔔' : 'تم إيقاف تنبيهات الصلاة 🔕', style: GoogleFonts.cairo()),
-          backgroundColor: AppColors.primaryEmerald,
-        ),
+
+    if (newValue) {
+      final androidImpl = _notificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+      await androidImpl?.requestNotificationsPermission();
+      await androidImpl?.requestExactAlarmsPermission();
+      await _schedulePrayerNotifications();
+
+      const testDetails = AndroidNotificationDetails(
+        'prayer_times_channel',
+        'مواقيت الصلاة',
+        channelDescription: 'تنبيهات أوقات الصلاة اليومية',
+        importance: Importance.max,
+        priority: Priority.high,
+        playSound: true,
       );
+      await _notificationsPlugin.show(
+        99,
+        'تم تفعيل تنبيهات الصلاة 🔔',
+        'ستصلك تنبيهات الصلوات الخمس حسب توقيت $_cityName',
+        const NotificationDetails(android: testDetails),
+      );
+    } else {
+      await _notificationsPlugin.cancelAll();
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('تم إيقاف تنبيهات الصلاة 🔕', style: GoogleFonts.cairo()), backgroundColor: AppColors.primaryEmerald),
+        );
+      }
     }
   }
+
   Future<void> _schedulePrayerNotifications() async {
     await _notificationsPlugin.cancelAll();
     if (!_notificationsEnabled) return;
@@ -134,7 +166,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
         'توقيت الصلاة في $_cityName',
         tzTime,
         notifDetails,
-        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
         uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
         matchDateTimeComponents: DateTimeComponents.time,
       );
@@ -176,7 +208,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
       final s = (diff.inSeconds % 60).toString().padLeft(2, '0');
       setState(() {
         _nextPrayerName = label;
-        _remainingTimeText = '$h:$m:$s';
+        _remainingTimeText = _toWesternDigits('$h:$m:$s');
       });
     }
   }
@@ -189,7 +221,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
   }
 
   String _formatTime(DateTime time) {
-    return DateFormat('hh:mm a', 'ar').format(time);
+    return _toWesternDigits(DateFormat('HH:mm', 'en_US').format(time));
   }
 
   void _showCitySearchDialog() {
@@ -283,7 +315,9 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
       ),
     );
   }
+
   Future<void> _showQiblaDialog() async {
+    await Permission.locationWhenInUse.request();
     if (!mounted) return;
     showDialog(
       context: context,
@@ -297,9 +331,10 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
             stream: FlutterCompass.events,
             builder: (context, snapshot) {
               double? heading = snapshot.data?.heading;
+              final qiblaDeg = _toWesternDigits(_qiblaDirection.toStringAsFixed(0));
               if (heading == null) {
                 return Center(
-                  child: Text('زاوية القبلة: ${_qiblaDirection.toStringAsFixed(0)}° (باتجاه الشرق)\nحرّك الهاتف بشكل رقم 8 لمعايرة البوصلة', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
+                  child: Text('زاوية القبلة: $qiblaDeg°\nحرّك الهاتف بشكل رقم 8 لمعايرة البوصلة أو فعّل الموقع (GPS)', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
                 );
               }
               double normalizedHeading = (heading + 360) % 360;
@@ -343,7 +378,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
                     ),
                   ),
                   const SizedBox(height: 10),
-                  Text('زاوية القبلة: ${_qiblaDirection.toStringAsFixed(0)}°', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                  Text('زاوية القبلة: $qiblaDeg°', style: const TextStyle(color: Colors.white70, fontSize: 12)),
                 ],
               );
             },
@@ -353,10 +388,12 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
       ),
     );
   }
+
   @override
   Widget build(BuildContext context) {
     final currentCategory = kDuaaCategories[_selectedCategoryIndex];
-    
+    final todayFormatted = _toWesternDigits(DateFormat('yyyy/MM/dd', 'en_US').format(DateTime.now()));
+
     return CustomScrollView(
       slivers: [
         SliverAppBar(
@@ -417,7 +454,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
                           crossAxisAlignment: CrossAxisAlignment.end,
                           children: [
                             Text('التقويم اليومي', style: GoogleFonts.amiri(color: AppColors.accentGold, fontSize: 16, fontWeight: FontWeight.bold)),
-                            Text(DateFormat('yyyy/MM/dd').format(DateTime.now()), style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                            Text(todayFormatted, style: const TextStyle(color: Colors.white70, fontSize: 11)),
                           ],
                         ),
                       ],
@@ -474,7 +511,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
   }
 
   Widget _prayerItem(String name, String time) {
-    return Column(children: [Text(name, style: const TextStyle(color: AppColors.lightGold, fontSize: 12)), const SizedBox(height: 4), Text(time, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12))]);
+    return Column(children: [Text(name, style: const TextStyle(color: AppColors.lightGold, fontSize: 12)), const SizedBox(height: 4), Text(time, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 13))]);
   }
 
   Widget _buildDuaaItemCard(String duaa) {
@@ -514,7 +551,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
           ),
           GestureDetector(
             onTap: () { HapticFeedback.lightImpact(); setState(() => _tasbihCount++); },
-            child: Container(width: 85, height: 85, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.12), border: Border.all(color: AppColors.accentGold, width: 2.5)), child: Center(child: Text('$_tasbihCount', style: GoogleFonts.cairo(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white)))),
+            child: Container(width: 85, height: 85, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.12), border: Border.all(color: AppColors.accentGold, width: 2.5)), child: Center(child: Text(_toWesternDigits('$_tasbihCount'), style: GoogleFonts.cairo(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white)))),
           ),
         ],
       ),

@@ -1,0 +1,1591 @@
+=== ARBORESCENCE ===
+lib
+lib/cities_data.dart
+lib/theme.dart
+lib/wallpapers_tab.dart
+lib/daily_tab.dart
+lib/duaa_data.dart
+lib/quran_tab.dart
+lib/main.dart
+lib/studio_tab.dart
+android/app/src/main
+android/app/src/main/java
+android/app/src/main/java/io
+android/app/src/main/java/io/flutter
+android/app/src/main/java/io/flutter/plugins
+android/app/src/main/AndroidManifest.xml
+android/app/src/main/kotlin
+android/app/src/main/kotlin/com
+android/app/src/main/kotlin/com/example
+android/app/src/main/kotlin/com/example/noor_studio
+android/app/src/main/res
+android/app/src/main/res/mipmap-xxxhdpi
+android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png
+android/app/src/main/res/mipmap-hdpi
+android/app/src/main/res/mipmap-hdpi/ic_launcher.png
+android/app/src/main/res/drawable
+android/app/src/main/res/drawable/launch_background.xml
+android/app/src/main/res/drawable-xxxhdpi
+android/app/src/main/res/drawable-xxxhdpi/ic_launcher_foreground.png
+android/app/src/main/res/drawable-xxhdpi
+android/app/src/main/res/drawable-xxhdpi/ic_launcher_foreground.png
+android/app/src/main/res/mipmap-xhdpi
+android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
+android/app/src/main/res/drawable-xhdpi
+android/app/src/main/res/drawable-xhdpi/ic_launcher_foreground.png
+android/app/src/main/res/values
+android/app/src/main/res/values/styles.xml
+android/app/src/main/res/values/colors.xml
+android/app/src/main/res/drawable-hdpi
+android/app/src/main/res/drawable-hdpi/ic_launcher_foreground.png
+android/app/src/main/res/drawable-mdpi
+android/app/src/main/res/drawable-mdpi/ic_launcher_foreground.png
+android/app/src/main/res/values-night
+android/app/src/main/res/values-night/styles.xml
+android/app/src/main/res/mipmap-anydpi-v26
+android/app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml
+android/app/src/main/res/mipmap-xxhdpi
+android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png
+android/app/src/main/res/mipmap-mdpi
+android/app/src/main/res/mipmap-mdpi/ic_launcher.png
+android/app/src/main/res/drawable-v21
+android/app/src/main/res/drawable-v21/launch_background.xml
+
+=== PUBSPEC.YAML ===
+name: noor_studio
+description: Compagnon islamique et studio de creation de cartes.
+publish_to: 'none'
+version: 1.0.0+2
+
+environment:
+  sdk: '>=3.2.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  google_fonts: ^6.2.1
+  adhan: ^2.0.0+1
+  intl: ^0.19.0
+  screenshot: ^3.0.0
+  path_provider: ^2.1.3
+  share_plus: ^10.0.0
+  google_mobile_ads: ^5.3.1
+  flutter_compass: ^0.8.1
+  http: ^1.2.2
+  shared_preferences: ^2.5.3
+  flutter_local_notifications: ^19.5.0
+  timezone: ^0.10.1
+  permission_handler: ^12.0.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  flutter_launcher_icons: ^0.14.4
+
+flutter:
+  uses-material-design: true
+
+=== ANDROID MANIFEST ===
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.INTERNET"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS"/>
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM"/>
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM"/>
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION"/>
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION"/>
+    <application
+        android:label="نور ستوديو"
+        android:name="${applicationName}"
+        android:icon="@mipmap/ic_launcher">
+        <meta-data
+            android:name="com.google.android.gms.ads.APPLICATION_ID"
+            android:value="ca-app-pub-3940256099942544~3347511713"/>
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:theme="@style/LaunchTheme"
+            android:configChanges="orientation|keyboardHidden|keyboard|screenSize|smallestScreenSize|locale|layoutDirection|fontScale|screenLayout|density|uiMode"
+            android:hardwareAccelerated="true"
+            android:windowSoftInputMode="adjustResize">
+            <meta-data
+              android:name="io.flutter.embedding.android.NormalTheme"
+              android:resource="@style/NormalTheme"/>
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN"/>
+                <category android:name="android.intent.category.LAUNCHER"/>
+            </intent-filter>
+        </activity>
+        <meta-data
+            android:name="flutterEmbedding"
+            android:value="2" />
+    </application>
+</manifest>
+
+=== BUILD GRADLE ===
+plugins {
+    id "com.android.application"
+    id "kotlin-android"
+    // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
+    id "dev.flutter.flutter-gradle-plugin"
+}
+
+android {
+    namespace = "com.example.noor_studio"
+    compileSdk = flutter.compileSdkVersion
+    ndkVersion = flutter.ndkVersion
+
+    compileOptions {
+        coreLibraryDesugaringEnabled true
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+
+    kotlinOptions {
+        jvmTarget = JavaVersion.VERSION_1_8
+    }
+
+    defaultConfig {
+        // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
+        applicationId = "com.example.noor_studio"
+        // You can update the following values to match your application needs.
+        // For more information, see: https://flutter.dev/to/review-gradle-config.
+        minSdk = flutter.minSdkVersion
+        targetSdk = flutter.targetSdkVersion
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
+    }
+
+    buildTypes {
+        release {
+            // TODO: Add your own signing config for the release build.
+            // Signing with the debug keys for now, so `flutter run --release` works.
+            signingConfig = signingConfigs.debug
+        }
+    }
+}
+
+flutter {
+    source = "../.."
+}
+dependencies { coreLibraryDesugaring "com.android.tools:desugar_jdk_libs:2.0.4" }
+
+=== lib/cities_data.dart ===
+class WorldCity {
+  final String name;
+  final String country;
+  final double lat;
+  final double lng;
+  const WorldCity(this.name, this.country, this.lat, this.lng);
+}
+
+const List<WorldCity> kDefaultCities = [
+  WorldCity('مكة المكرمة', 'السعودية', 21.4225, 39.8262),
+  WorldCity('المدينة المنورة', 'السعودية', 24.5247, 39.5692),
+  WorldCity('الرياض', 'السعودية', 24.7136, 46.6753),
+  WorldCity('جدة', 'السعودية', 21.4858, 39.1925),
+  WorldCity('الدمام', 'السعودية', 26.4207, 50.0888),
+  WorldCity('دبي', 'الإمارات', 25.2048, 55.2708),
+  WorldCity('أبوظبي', 'الإمارات', 24.4539, 54.3773),
+  WorldCity('الشارقة', 'الإمارات', 25.3463, 55.4209),
+  WorldCity('الدوحة', 'قطر', 25.2854, 51.5310),
+  WorldCity('مدينة الكويت', 'الكويت', 29.3759, 47.9774),
+  WorldCity('المنامة', 'البحرين', 26.2285, 50.5860),
+  WorldCity('مسقط', 'عمان', 23.5880, 58.3829),
+  WorldCity('القاهرة', 'مصر', 30.0444, 31.2357),
+  WorldCity('الإسكندرية', 'مصر', 31.2001, 29.9187),
+  WorldCity('الجيزة', 'مصر', 30.0131, 31.2089),
+  WorldCity('الدار البيضاء', 'المغرب', 33.5731, -7.5898),
+  WorldCity('الرباط', 'المغرب', 34.0209, -6.8416),
+  WorldCity('مراكش', 'المغرب', 31.6295, -7.9811),
+  WorldCity('طنجة', 'المغرب', 35.7595, -5.8340),
+  WorldCity('فاس', 'المغرب', 34.0181, -5.0078),
+  WorldCity('الجزائر', 'الجزائر', 36.7538, 3.0588),
+  WorldCity('وهران', 'الجزائر', 35.6969, -0.6331),
+  WorldCity('قسنطينة', 'الجزائر', 36.3650, 6.6147),
+  WorldCity('تونس', 'تونس', 36.8065, 10.1815),
+  WorldCity('صفاقس', 'تونس', 34.7406, 10.7603),
+  WorldCity('طرابلس', 'ليبيا', 32.8872, 13.1913),
+  WorldCity('عمّان', 'الأردن', 31.9454, 35.9284),
+  WorldCity('القدس', 'فلسطين', 31.7683, 35.2137),
+  WorldCity('غزة', 'فلسطين', 31.5017, 34.4668),
+  WorldCity('بيروت', 'لبنان', 33.8938, 35.5018),
+  WorldCity('دمشق', 'سوريا', 33.5138, 36.2765),
+  WorldCity('بغداد', 'العراق', 33.3152, 44.3661),
+  WorldCity('أربيل', 'العراق', 36.1901, 43.9930),
+  WorldCity('صنعاء', 'اليمن', 15.3694, 44.1910),
+  WorldCity('الخرطوم', 'السودان', 15.5007, 32.5599),
+  WorldCity('نواكشوط', 'موريتانيا', 18.0735, -15.9582),
+  WorldCity('باريس', 'فرنسا', 48.8566, 2.3522),
+  WorldCity('ليون', 'فرنسا', 45.7640, 4.8357),
+  WorldCity('مارسيليا', 'فرنسا', 43.2965, 5.3698),
+  WorldCity('لندن', 'بريطانيا', 51.5074, -0.1278),
+  WorldCity('برلين', 'ألمانيا', 52.5200, 13.4050),
+  WorldCity('إسطنبول', 'تركيا', 41.0082, 28.9784),
+  WorldCity('مونتريال', 'كندا', 45.5017, -73.5673),
+];
+
+=== lib/daily_tab.dart ===
+import 'dart:async';
+import 'dart:convert';
+import 'dart:math' as math;
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:adhan/adhan.dart';
+import 'package:intl/intl.dart' hide TextDirection;
+import 'package:flutter_compass/flutter_compass.dart';
+import 'package:http/http.dart' as http;
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:timezone/data/latest.dart' as tz;
+import 'package:timezone/timezone.dart' as tz;
+import 'theme.dart';
+import 'duaa_data.dart';
+import 'cities_data.dart';
+
+class DailyCompanionTab extends StatefulWidget {
+  final Function(String duaaText) onDesignCardFromDuaa;
+  const DailyCompanionTab({super.key, required this.onDesignCardFromDuaa});
+
+  @override
+  State<DailyCompanionTab> createState() => _DailyCompanionTabState();
+}
+
+class _DailyCompanionTabState extends State<DailyCompanionTab> {
+  String _cityName = 'مكة المكرمة';
+  double _lat = 21.4225;
+  double _lng = 39.8262;
+  int _selectedCategoryIndex = 0;
+  int _tasbihCount = 0;
+  bool _notificationsEnabled = true;
+
+  late PrayerTimes _prayerTimes;
+  late double _qiblaDirection;
+  Timer? _countdownTimer;
+  String _nextPrayerName = '';
+  String _remainingTimeText = '00:00:00';
+
+  final FlutterLocalNotificationsPlugin _notificationsPlugin = FlutterLocalNotificationsPlugin();
+
+  @override
+  void initState() {
+    super.initState();
+    _updateCalculations();
+    _initStorageAndNotifications();
+    _startCountdown();
+  }
+
+  Future<void> _initStorageAndNotifications() async {
+    tz.initializeTimeZones();
+    const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
+    const initSettings = InitializationSettings(android: androidSettings);
+    await _notificationsPlugin.initialize(initSettings);
+
+    final androidImpl = _notificationsPlugin.resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>();
+    await androidImpl?.requestNotificationsPermission();
+
+    final prefs = await SharedPreferences.getInstance();
+    final savedCity = prefs.getString('saved_city_name');
+    final savedLat = prefs.getDouble('saved_city_lat');
+    final savedLng = prefs.getDouble('saved_city_lng');
+    final savedNotif = prefs.getBool('prayer_notif_enabled') ?? true;
+
+    if (mounted) {
+      setState(() {
+        if (savedCity != null && savedLat != null && savedLng != null) {
+          _cityName = savedCity;
+          _lat = savedLat;
+          _lng = savedLng;
+        }
+        _notificationsEnabled = savedNotif;
+        _updateCalculations();
+      });
+    }
+    await _schedulePrayerNotifications();
+  }
+
+  Future<void> _saveCity(String name, double lat, double lng) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('saved_city_name', name);
+    await prefs.setDouble('saved_city_lat', lat);
+    await prefs.setDouble('saved_city_lng', lng);
+  }
+
+  Future<void> _toggleNotifications() async {
+    final newValue = !_notificationsEnabled;
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('prayer_notif_enabled', newValue);
+    setState(() => _notificationsEnabled = newValue);
+    await _schedulePrayerNotifications();
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(newValue ? 'تم تفعيل تنبيهات الصلاة لمدينة $_cityName 🔔' : 'تم إيقاف تنبيهات الصلاة 🔕', style: GoogleFonts.cairo()),
+          backgroundColor: AppColors.primaryEmerald,
+        ),
+      );
+    }
+  }
+  Future<void> _schedulePrayerNotifications() async {
+    await _notificationsPlugin.cancelAll();
+    if (!_notificationsEnabled) return;
+
+    final now = DateTime.now();
+    final prayers = [
+      {'id': 1, 'name': 'الفجر', 'time': _prayerTimes.fajr},
+      {'id': 2, 'name': 'الظهر', 'time': _prayerTimes.dhuhr},
+      {'id': 3, 'name': 'العصر', 'time': _prayerTimes.asr},
+      {'id': 4, 'name': 'المغرب', 'time': _prayerTimes.maghrib},
+      {'id': 5, 'name': 'العشاء', 'time': _prayerTimes.isha},
+    ];
+
+    const androidDetails = AndroidNotificationDetails(
+      'prayer_times_channel',
+      'مواقيت الصلاة',
+      channelDescription: 'تنبيهات أوقات الصلاة اليومية',
+      importance: Importance.max,
+      priority: Priority.high,
+      playSound: true,
+    );
+    const notifDetails = NotificationDetails(android: androidDetails);
+
+    for (final p in prayers) {
+      DateTime scheduled = p['time'] as DateTime;
+      if (scheduled.isBefore(now)) {
+        scheduled = scheduled.add(const Duration(days: 1));
+      }
+      final tzTime = tz.TZDateTime.from(scheduled, tz.local);
+      await _notificationsPlugin.zonedSchedule(
+        p['id'] as int,
+        'حان الآن موعد صلاة ${p['name']}',
+        'توقيت الصلاة في $_cityName',
+        tzTime,
+        notifDetails,
+        androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle,
+        uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime,
+        matchDateTimeComponents: DateTimeComponents.time,
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _countdownTimer?.cancel();
+    super.dispose();
+  }
+
+  void _startCountdown() {
+    _updateCountdownTick();
+    _countdownTimer = Timer.periodic(const Duration(seconds: 1), (_) => _updateCountdownTick());
+  }
+
+  void _updateCountdownTick() {
+    final now = DateTime.now();
+    Prayer next = _prayerTimes.nextPrayer();
+    DateTime? nextTime = _prayerTimes.timeForPrayer(next);
+
+    String label = '';
+    if (next == Prayer.fajr) label = 'الفجر';
+    else if (next == Prayer.sunrise) label = 'الشروق';
+    else if (next == Prayer.dhuhr) label = 'الظهر';
+    else if (next == Prayer.asr) label = 'العصر';
+    else if (next == Prayer.maghrib) label = 'المغرب';
+    else if (next == Prayer.isha) label = 'العشاء';
+    else {
+      label = 'الفجر';
+      nextTime = _prayerTimes.fajr.add(const Duration(days: 1));
+    }
+
+    if (nextTime != null && mounted) {
+      final diff = nextTime.difference(now);
+      final h = diff.inHours.toString().padLeft(2, '0');
+      final m = (diff.inMinutes % 60).toString().padLeft(2, '0');
+      final s = (diff.inSeconds % 60).toString().padLeft(2, '0');
+      setState(() {
+        _nextPrayerName = label;
+        _remainingTimeText = '$h:$m:$s';
+      });
+    }
+  }
+
+  void _updateCalculations() {
+    final coordinates = Coordinates(_lat, _lng);
+    final params = CalculationMethod.muslim_world_league.getParameters();
+    _prayerTimes = PrayerTimes.today(coordinates, params);
+    _qiblaDirection = Qibla(coordinates).direction;
+  }
+
+  String _formatTime(DateTime time) {
+    return DateFormat('hh:mm a', 'en_US').format(time);
+  }
+
+  void _showCitySearchDialog() {
+    final searchController = TextEditingController();
+    List<WorldCity> displayedCities = List.from(kDefaultCities);
+    bool isLoading = false;
+
+    showDialog(
+      context: context,
+      builder: (context) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          backgroundColor: AppColors.bgCream,
+          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          title: Text('اختر مدينتك', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.primaryDark)),
+          content: SizedBox(
+            width: double.maxFinite,
+            height: 360,
+            child: Column(
+              children: [
+                TextField(
+                  controller: searchController,
+                  decoration: InputDecoration(
+                    hintText: 'ابحث عن أي مدينة في العالم...',
+                    prefixIcon: const Icon(Icons.search),
+                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+                    filled: true,
+                    fillColor: Colors.white,
+                  ),
+                  onChanged: (query) async {
+                    final q = query.trim();
+                    if (q.isEmpty) {
+                      setDialogState(() => displayedCities = List.from(kDefaultCities));
+                      return;
+                    }
+                    final localMatches = kDefaultCities.where((c) => c.name.contains(q) || c.country.contains(q)).toList();
+                    setDialogState(() {
+                      displayedCities = localMatches;
+                      isLoading = true;
+                    });
+                    try {
+                      final host = 'geocoding-api.open-' + 'meteo' + '.com';
+                      final uri = Uri.https(host, '/v1/search', {'name': q, 'count': '8', 'language': 'ar'});
+                      final res = await http.get(uri);
+                      if (res.statusCode == 200) {
+                        final data = json.decode(res.body);
+                        final apiList = (data['results'] as List? ?? []).map((item) {
+                          return WorldCity(item['name'] ?? '', item['country'] ?? '', (item['latitude'] as num).toDouble(), (item['longitude'] as num).toDouble());
+                        }).toList();
+                        setDialogState(() {
+                          displayedCities = [...localMatches, ...apiList];
+                          isLoading = false;
+                        });
+                      } else {
+                        setDialogState(() => isLoading = false);
+                      }
+                    } catch (_) {
+                      setDialogState(() => isLoading = false);
+                    }
+                  },
+                ),
+                if (isLoading) const LinearProgressIndicator(color: AppColors.primaryEmerald),
+                const SizedBox(height: 8),
+                Expanded(
+                  child: ListView.builder(
+                    itemCount: displayedCities.length,
+                    itemBuilder: (context, i) {
+                      final city = displayedCities[i];
+                      return ListTile(
+                        leading: const Icon(Icons.location_on, color: AppColors.primaryEmerald),
+                        title: Text(city.name, style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                        subtitle: Text(city.country),
+                        onTap: () async {
+                          setState(() {
+                            _cityName = city.name;
+                            _lat = city.lat;
+                            _lng = city.lng;
+                            _updateCalculations();
+                          });
+                          await _saveCity(city.name, city.lat, city.lng);
+                          await _schedulePrayerNotifications();
+                          if (context.mounted) Navigator.pop(context);
+                        },
+                      );
+                    },
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+  Future<void> _showQiblaDialog() async {
+    if (!mounted) return;
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        backgroundColor: AppColors.primaryDark,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24), side: const BorderSide(color: AppColors.accentGold, width: 2)),
+        title: Text('اتجاه القبلة ($_cityName)', textAlign: TextAlign.center, style: GoogleFonts.cairo(color: AppColors.lightGold, fontWeight: FontWeight.bold, fontSize: 18)),
+        content: SizedBox(
+          height: 300,
+          child: StreamBuilder<CompassEvent>(
+            stream: FlutterCompass.events,
+            builder: (context, snapshot) {
+              double? heading = snapshot.data?.heading;
+              if (heading == null) {
+                return Center(
+                  child: Text('زاوية القبلة: ${_qiblaDirection.toStringAsFixed(0)}° (باتجاه الشرق)\nحرّك الهاتف بشكل رقم 8 لمعايرة البوصلة', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
+                );
+              }
+              double normalizedHeading = (heading + 360) % 360;
+              double diff = (_qiblaDirection - normalizedHeading + 540) % 360 - 180;
+              bool isAligned = diff.abs() < 8.0;
+              double dialRotation = -normalizedHeading * (math.pi / 180);
+              double qiblaAngleOnDial = _qiblaDirection * (math.pi / 180);
+
+              return Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Text(isAligned ? 'أنت الآن باتجاه القبلة الصحيح ✓' : 'أدر الهاتف حتى تصل الكعبة للأعلى', style: GoogleFonts.cairo(color: isAligned ? Colors.greenAccent : AppColors.lightGold, fontWeight: FontWeight.bold, fontSize: 14)),
+                  const SizedBox(height: 8),
+                  const Icon(Icons.arrow_drop_down, color: Colors.greenAccent, size: 32),
+                  Transform.rotate(
+                    angle: dialRotation,
+                    child: Container(
+                      width: 190,
+                      height: 190,
+                      decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: isAligned ? Colors.greenAccent : AppColors.accentGold, width: 4), color: isAligned ? Colors.green.withOpacity(0.25) : Colors.white.withOpacity(0.08)),
+                      child: Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          const Positioned(top: 8, child: Text('شمال', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold, fontSize: 12))),
+                          const Positioned(bottom: 8, child: Text('جنوب', style: TextStyle(color: Colors.white70, fontSize: 12))),
+                          const Positioned(right: 8, child: Text('شرق', style: TextStyle(color: AppColors.lightGold, fontWeight: FontWeight.bold, fontSize: 12))),
+                          const Positioned(left: 8, child: Text('غرب', style: TextStyle(color: Colors.white70, fontSize: 12))),
+                          Transform.rotate(
+                            angle: qiblaAngleOnDial,
+                            child: Column(
+                              mainAxisAlignment: MainAxisAlignment.start,
+                              children: [
+                                const SizedBox(height: 18),
+                                Container(padding: const EdgeInsets.all(6), decoration: const BoxDecoration(color: AppColors.accentGold, shape: BoxShape.circle), child: const Icon(Icons.mosque, color: AppColors.primaryDark, size: 22)),
+                                Container(width: 3, height: 42, color: AppColors.accentGold),
+                              ],
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text('زاوية القبلة: ${_qiblaDirection.toStringAsFixed(0)}°', style: const TextStyle(color: Colors.white70, fontSize: 12)),
+                ],
+              );
+            },
+          ),
+        ),
+        actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('إغلاق', style: TextStyle(color: AppColors.accentGold)))],
+      ),
+    );
+  }
+  @override
+  Widget build(BuildContext context) {
+    final currentCategory = kDuaaCategories[_selectedCategoryIndex];
+    
+    return CustomScrollView(
+      slivers: [
+        SliverAppBar(
+          expandedHeight: 265,
+          pinned: true,
+          backgroundColor: AppColors.primaryDark,
+          flexibleSpace: FlexibleSpaceBar(
+            background: Container(
+              decoration: const BoxDecoration(gradient: LinearGradient(colors: [AppColors.primaryDark, AppColors.primaryEmerald], begin: Alignment.topRight, end: Alignment.bottomLeft)),
+              padding: const EdgeInsets.fromLTRB(16, 46, 16, 14),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                mainAxisAlignment: MainAxisAlignment.end,
+                children: [
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      InkWell(
+                        onTap: _showCitySearchDialog,
+                        child: Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                          decoration: BoxDecoration(color: Colors.white.withOpacity(0.14), borderRadius: BorderRadius.circular(20), border: Border.all(color: AppColors.accentGold.withOpacity(0.6))),
+                          child: Row(children: [const Icon(Icons.location_on, color: AppColors.accentGold, size: 16), const SizedBox(width: 4), Text(_cityName, style: GoogleFonts.cairo(color: Colors.white, fontSize: 13, fontWeight: FontWeight.bold)), const Icon(Icons.keyboard_arrow_down, color: AppColors.accentGold, size: 18)]),
+                        ),
+                      ),
+                      Row(
+                        children: [
+                          IconButton(
+                            onPressed: _toggleNotifications,
+                            tooltip: 'تنبيهات الصلاة',
+                            icon: Icon(_notificationsEnabled ? Icons.notifications_active : Icons.notifications_off, color: _notificationsEnabled ? AppColors.accentGold : Colors.white54, size: 22),
+                          ),
+                          ElevatedButton.icon(
+                            onPressed: _showQiblaDialog,
+                            icon: const Icon(Icons.explore, size: 16, color: AppColors.primaryDark),
+                            label: Text('القبلة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: AppColors.primaryDark, fontSize: 12)),
+                            style: ElevatedButton.styleFrom(backgroundColor: AppColors.accentGold, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
+                          ),
+                        ],
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
+                    decoration: BoxDecoration(color: Colors.white.withOpacity(0.1), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.accentGold.withOpacity(0.4))),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: [
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('المتبقي لصلاة $_nextPrayerName', style: GoogleFonts.cairo(color: AppColors.lightGold, fontSize: 12)),
+                            Text(_remainingTimeText, style: GoogleFonts.cairo(color: Colors.white, fontSize: 22, fontWeight: FontWeight.bold, letterSpacing: 1.5)),
+                          ],
+                        ),
+                        Column(
+                          crossAxisAlignment: CrossAxisAlignment.end,
+                          children: [
+                            Text('التقويم اليومي', style: GoogleFonts.amiri(color: AppColors.accentGold, fontSize: 16, fontWeight: FontWeight.bold)),
+                            Text(DateFormat('yyyy/MM/dd').format(DateTime.now()), style: const TextStyle(color: Colors.white70, fontSize: 11)),
+                          ],
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8),
+                    decoration: BoxDecoration(color: Colors.black.withOpacity(0.25), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.accentGold.withOpacity(0.3))),
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceAround,
+                      children: [
+                        _prayerItem('الفجر', _formatTime(_prayerTimes.fajr)),
+                        _prayerItem('الظهر', _formatTime(_prayerTimes.dhuhr)),
+                        _prayerItem('العصر', _formatTime(_prayerTimes.asr)),
+                        _prayerItem('المغرب', _formatTime(_prayerTimes.maghrib)),
+                        _prayerItem('العشاء', _formatTime(_prayerTimes.isha)),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+        SliverPadding(
+          padding: const EdgeInsets.all(16),
+          sliver: SliverList(
+            delegate: SliverChildListDelegate([
+              _buildTasbihCard(),
+              const SizedBox(height: 20),
+              Text('مكتبة الأذكار والأدعية', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.primaryDark)),
+              const SizedBox(height: 10),
+              SizedBox(
+                height: 42,
+                child: ListView.builder(
+                  scrollDirection: Axis.horizontal,
+                  itemCount: kDuaaCategories.length,
+                  itemBuilder: (context, index) {
+                    return Padding(
+                      padding: const EdgeInsets.only(left: 8),
+                      child: ChoiceChip(label: Text(kDuaaCategories[index].title), selected: _selectedCategoryIndex == index, selectedColor: AppColors.accentGold.withOpacity(0.35), onSelected: (_) => setState(() => _selectedCategoryIndex = index)),
+                    );
+                  },
+                ),
+              ),
+              const SizedBox(height: 12),
+              ...currentCategory.items.map((duaa) => _buildDuaaItemCard(duaa)),
+            ]),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _prayerItem(String name, String time) {
+    return Column(children: [Text(name, style: const TextStyle(color: AppColors.lightGold, fontSize: 12)), const SizedBox(height: 4), Text(time, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12))]);
+  }
+
+  Widget _buildDuaaItemCard(String duaa) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.accentGold.withOpacity(0.35))),
+      child: Column(
+        children: [
+          Text(duaa, textAlign: TextAlign.center, style: GoogleFonts.amiri(fontSize: 20, height: 1.7, color: AppColors.textDark, fontWeight: FontWeight.bold)),
+          const Divider(height: 20),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.end,
+            children: [
+              TextButton.icon(onPressed: () => widget.onDesignCardFromDuaa(duaa), icon: const Icon(Icons.auto_awesome, size: 18, color: AppColors.primaryEmerald), label: Text('صممها كبطاقة للمشاركة', style: GoogleFonts.cairo(color: AppColors.primaryEmerald, fontWeight: FontWeight.bold, fontSize: 13))),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildTasbihCard() {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(gradient: const LinearGradient(colors: [AppColors.primaryEmerald, AppColors.primaryDark]), borderRadius: BorderRadius.circular(20)),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('المسبحة الإلكترونية', style: GoogleFonts.cairo(color: AppColors.lightGold, fontSize: 16, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 4),
+              TextButton.icon(onPressed: () { HapticFeedback.mediumImpact(); setState(() => _tasbihCount = 0); }, icon: const Icon(Icons.refresh, color: Colors.white70, size: 18), label: const Text('تصفير العداد', style: TextStyle(color: Colors.white70, fontSize: 12))),
+            ],
+          ),
+          GestureDetector(
+            onTap: () { HapticFeedback.lightImpact(); setState(() => _tasbihCount++); },
+            child: Container(width: 85, height: 85, decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.12), border: Border.all(color: AppColors.accentGold, width: 2.5)), child: Center(child: Text('$_tasbihCount', style: GoogleFonts.cairo(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white)))),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+=== lib/duaa_data.dart ===
+class DuaaCategory {
+  final String title;
+  final List<String> items;
+  const DuaaCategory(this.title, this.items);
+}
+
+const List<DuaaCategory> kDuaaCategories = [
+  DuaaCategory('أذكار الصباح', [
+    '« أَصْبَحْنَا وَأَصْبَحَ الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ »',
+    '« اللَّهُمَّ بِكَ أَصْبَحْنَا، وَبِكَ أَمْسَيْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ النُّشُورُ »',
+    '« اللَّهُمَّ إِنِّي أَسْأَلُكَ عِلْمًا نَافِعًا، وَرِزْقًا طَيِّبًا، وَعَمَلًا مُتَقَبَّلًا »',
+    '« يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ »',
+    '« رَضِيتُ بِاللَّهِ رَبًّا، وَبِالْإِسْلَامِ دِينًا، وَبِمُحَمَّدٍ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ نَبِيًّا »',
+    '« سُبْحَانَ اللَّهِ وَبِحَمْدِهِ: عَدَدَ خَلْقِهِ، وَرِضَا نَفْسِهِ، وَزِنَةَ عَرْشِهِ، وَمِدَادَ كَلِمَاتِهِ »',
+    '« اللَّهُمَّ مَا أَصْبَحَ بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ »',
+    '« اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ »',
+    '« حَسْبِيَ اللَّهُ لَا إِلَهَ إِلَّا هُوَ عَلَيْهِ تَوَكَّلْتُ وَهُوَ رَبُّ الْعَرْشِ الْعَظِيمِ »',
+    '« بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ »',
+  ]),
+  DuaaCategory('أذكار المساء', [
+    '« أَمْسَيْنَا وَأَمْسَى الْمُلْكُ لِلَّهِ، وَالْحَمْدُ لِلَّهِ، لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ »',
+    '« اللَّهُمَّ مَا أَمْسَى بِي مِنْ نِعْمَةٍ أَوْ بِأَحَدٍ مِنْ خَلْقِكَ فَمِنْكَ وَحْدَكَ لَا شَرِيكَ لَكَ، فَلَكَ الْحَمْدُ وَلَكَ الشُّكْرُ »',
+    '« أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ شَرِّ مَا خَلَقَ »',
+    '« بِسْمِ اللَّهِ الَّذِي لَا يَضُرُّ مَعَ اسْمِهِ شَيْءٌ فِي الْأَرْضِ وَلَا فِي السَّمَاءِ وَهُوَ السَّمِيعُ الْعَلِيمُ »',
+    '« اللَّهُمَّ عَافِنِي فِي بَدَنِي، اللَّهُمَّ عَافِنِي فِي سَمْعِي، اللَّهُمَّ عَافِنِي فِي بَصَرِي، لَا إِلَهَ إِلَّا أَنْتَ »',
+    '« اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْكُفْرِ وَالْفَقْرِ، وَأَعُوذُ بِكَ مِنْ عَذَابِ الْقَبْرِ، لَا إِلَهَ إِلَّا أَنْتَ »',
+    '« اللَّهُمَّ بِكَ أَمْسَيْنَا، وَبِكَ أَصْبَحْنَا، وَبِكَ نَحْيَا، وَبِكَ نَمُوتُ وَإِلَيْكَ الْمَصِيرُ »',
+    '« اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي الدُّنْيَا وَالْآخِرَةِ، اللَّهُمَّ إِنِّي أَسْأَلُكَ الْعَفْوَ وَالْعَافِيَةَ فِي دِينِي وَدُنْيَايَ وَأَهْلِي وَمَالِي »',
+    '« اللَّهُمَّ اسْتُرْ عَوْرَاتِي وَآمِنْ رَوْعَاتِي، اللَّهُمَّ احْفَظْنِي مِنْ بَيْنِ يَدَيَّ وَمِنْ خَلْفِي وَعَنْ يَمِينِي وَعَنْ شِمَالِي وَمِنْ فَوْقِي »',
+    '« اللَّهُمَّ عَالِمَ الْغَيْبِ وَالشَّهَادَةِ فَاطِرَ السَّمَاوَاتِ وَالْأَرْضِ، رَبَّ كُلِّ شَيْءٍ وَمَلِيكَهُ، أَعُوذُ بِكَ مِنْ شَرِّ نَفْسِي وَمِنْ شَرِّ الشَّيْطَانِ وَشِرْكِهِ »',
+  ]),
+  DuaaCategory('الاستغفار والتوبة', [
+    '« اللَّهُمَّ أَنْتَ رَبِّي لَا إِلَهَ إِلَّا أَنْتَ، خَلَقْتَنِي وَأَنَا عَبْدُكَ، وَأَنَا عَلَى عَهْدِكَ وَوَعْدِكَ مَا اسْتَطَعْتُ، أَعُوذُ بِكَ مِنْ شَرِّ مَا صَنَعْتُ، أَبُوءُ لَكَ بِنِعْمَتِكَ عَلَيَّ، وَأَبُوءُ بِذَنْبِي فَاغْفِرْ لِي فَإِنَّهُ لَا يَغْفِرُ الذُّنُوبَ إِلَّا أَنْتَ »',
+    '« أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ »',
+    '« رَبِّ اغْفِرْ لِي وَتُبْ عَلَيَّ إِنَّكَ أَنْتَ التَّوَّابُ الرَّحِيمُ »',
+    '« اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي »',
+    '« سُبْحَانَكَ اللَّهُمَّ وَبِحَمْدِكَ، أَشْهَدُ أَنْ لَا إِلَهَ إِلَّا أَنْتَ، أَسْتَغْفِرُكَ وَأَتُوبُ إِلَيْكَ »',
+    '« اللَّهُمَّ اغْفِرْ لِي ذَنْبِي كُلَّهُ، دِقَّهُ وَجِلَّهُ، وَأَوَّلَهُ وَآخِرَهُ، وَعَلَانِيَتَهُ وَسِرَّهُ »',
+    '« رَبَّنَا ظَلَمْنَا أَنْفُسَنَا وَإِنْ لَمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ »',
+    '« اللَّهُمَّ طَهِّرْنِي مِنَ الذُّنُوبِ وَالْخَطَايَا كَمَا يُنَقَّى الثَّوْبُ الْأَبْيَضُ مِنَ الدَّنَسِ »',
+    '« اللَّهُمَّ اغْفِرْ لِي مَا قَدَّمْتُ وَمَا أَخَّرْتُ، وَمَا أَسْرَرْتُ وَمَا أَعْلَنْتُ، أَنْتَ الْمُقَدِّمُ وَأَنْتَ الْمُؤَخِّرُ »',
+    '« رَبِّ إِنِّي ظَلَمْتُ نَفْسِي فَاغْفِرْ لِي »',
+  ]),
+  DuaaCategory('تفريج الهم والرزق', [
+    '« اللَّهُمَّ إِنِّي أَعُوذُ بِكَ مِنَ الْهَمِّ وَالْحَزَنِ، وَالْعَجْزِ وَالْكَسَلِ، وَالْبُخْلِ وَالْجُبْنِ، وَضَلَعِ الدَّيْنِ وَغَلَبَةِ الرِّجَالِ »',
+    '« لَا إِلَهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ »',
+    '« اللَّهُمَّ اكْفِنِي بِحَلَالِكَ عَنْ حَرَامِكَ، وَأَغْنِنِي بِفَضْلِكَ عَمَّنْ سِوَاكَ »',
+    '« حَسْبُنَا اللَّهُ وَنِعْمَ الْوَكِيلُ »',
+    '« رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ »',
+    '« اللَّهُمَّ لَا سَهْلَ إِلَّا مَا جَعَلْتَهُ سَهْلًا، وَأَنْتَ تَجْعَلُ الْحَزْنَ إِذَا شِئْتَ سَهْلًا »',
+    '« اللَّهُمَّ رَحْمَتَكَ أَرْجُو فَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ، وَأَصْلِحْ لِي شَأْنِي كُلَّهُ، لَا إِلَهَ إِلَّا أَنْتَ »',
+    '« اللَّهُمَّ ارْزُقْنِي رِزْقًا وَاسِعًا حَلَالًا طَيِّبًا مِنْ غَيْرِ كَدٍّ، وَاسْتَجِبْ دُعَائِي مِنْ غَيْرِ رَدٍّ »',
+    '« يَا مُقَلِّبَ الْقُلُوبِ ثَبِّتْ قَلْبِي عَلَى دِينِكَ »',
+    '« اللَّهُمَّ إِنِّي أَسْأَلُكَ الْهُدَى وَالتُّقَى وَالْعَفَافَ وَالْغِنَى »',
+  ]),
+  DuaaCategory('للوالدين والأهل', [
+    '« رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا »',
+    '« رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا »',
+    '« رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِنْ ذُرِّيَّتِي رَبَّنَا وَتَقَبَّلْ دُعَاءِ »',
+    '« اللَّهُمَّ احْفَظْ أَهْلِي وَأَحِبَّتِي بِحِفْظِكَ، وَارْزُقْهُمُ الصِّحَّةَ وَالْعَافِيَةَ وَالسَّعَادَةَ »',
+    '« رَبِّ أَوْزِعْنِي أَنْ أَشْكُرَ نِعْمَتَكَ الَّتِي أَنْعَمْتَ عَلَيَّ وَعَلَى وَالِدَيَّ وَأَنْ أَعْمَلَ صَالِحًا تَرْضَاهُ »',
+    '« رَبَّنَا اغْفِرْ لِي وَلِوَالِدَيَّ وَلِلْمُؤْمِنِينَ يَوْمَ يَقُومُ الْحِسَابُ »',
+    '« اللَّهُمَّ أَصْلِحْ لِي ذُرِّيَّتِي وَاجْعَلْهُمْ مِنَ الصَّالِحِينَ الْبَارِّينَ »',
+    '« اللَّهُمَّ أَلِّفْ بَيْنَ قُلُوبِنَا، وَأَصْلِحْ ذَاتَ بَيْنِنَا، وَاهْدِنَا سُبُلَ السَّلَامِ »',
+    '« اللَّهُمَّ بَارِكْ لِي فِي أَهْلِي وَمَالِي وَوَلَدِي »',
+    '« اللَّهُمَّ اغْفِرْ لِوَالِدَيَّ وَارْحَمْهُمَا وَعَافِهِمَا وَاعْفُ عَنْهُمَا وَأَكْرِمْ نُزُلَهُمَا »',
+  ]),
+  DuaaCategory('أدعية قرآنية', [
+    '« رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ »',
+    '« رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي »',
+    '« رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ »',
+    '« رَبِّ هَبْ لِي حُكْمًا وَأَلْحِقْنِي بِالصَّالِحِينَ »',
+    '« رَبَّنَا اغْفِرْ لَنَا ذُنُوبَنَا وَإِسْرَافَنَا فِي أَمْرِنَا وَثَبِّتْ أَقْدَامَنَا وَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ »',
+    '« رَبِّ زِدْنِي عِلْمًا »',
+    '« رَبَّنَا تَقَبَّلْ مِنَّا إِنَّكَ أَنْتَ السَّمِيعُ الْعَلِيمُ »',
+    '« رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا وَتَوَفَّنَا مُسْلِمِينَ »',
+    '« رَبِّ أَدْخِلْنِي مُدْخَلَ صِدْقٍ وَأَخْرِجْنِي مُخْرَجَ صِدْقٍ وَاجْعَلْ لِي مِنْ لَدُنْكَ سُلْطَانًا نَصِيرًا »',
+    '« رَبَّنَا لَا تُؤَاخِذْنَا إِنْ نَسِينَا أَوْ أَخْطَأْنَا »',
+  ]),
+  DuaaCategory('أذكار النوم', [
+    '« بِاسْمِكَ اللَّهُمَّ أَمُوتُ وَأَحْيَا »',
+    '« اللَّهُمَّ قِنِي عَذَابَكَ يَوْمَ تَبْعَثُ عِبَادَكَ »',
+    '« بِاسْمِكَ رَبِّي وَضَعْتُ جَنْبِي، وَبِكَ أَرْفَعُهُ، فَإِنْ أَمْسَكْتَ نَفْسِي فَارْحَمْهَا، وَإِنْ أَرْسَلْتَهَا فَاحْفَظْهَا بِمَا تَحْفَظُ بِهِ عِبَادَكَ الصَّالِحِينَ »',
+    '« اللَّهُمَّ أَسْلَمْتُ نَفْسِي إِلَيْكَ، وَفَوَّضْتُ أَمْرِي إِلَيْكَ، وَوَجَّهْتُ وَجْهِي إِلَيْكَ، وَأَلْجَأْتُ ظَهْرِي إِلَيْكَ »',
+    '« الْحَمْدُ لِلَّهِ الَّذِي أَطْعَمَنَا وَسَقَانَا، وَكَفَانَا وَآوَانَا، فَكَمْ مِمَّنْ لَا كَافِيَ لَهُ وَلَا مُؤْوِيَ »',
+    '« اللَّهُمَّ خَلَقْتَ نَفْسِي وَأَنْتَ تَوَفَّاهَا، لَكَ مَمَاتُهَا وَمَحْيَاهَا، إِنْ أَحْيَيْتَهَا فَاحْفَظْهَا، وَإِنْ أَمَتَّهَا فَاغْفِرْ لَهَا »',
+    '« اللَّهُمَّ رَبَّ السَّمَاوَاتِ وَرَبَّ الْأَرْضِ وَرَبَّ الْعَرْشِ الْعَظِيمِ، رَبَّنَا وَرَبَّ كُلِّ شَيْءٍ، أَعُوذُ بِكَ مِنْ شَرِّ كُلِّ شَيْءٍ أَنْتَ آخِذٌ بِنَاصِيَتِهِ »',
+    '« سُبْحَانَ اللَّهِ (33 مرة)، وَالْحَمْدُ لِلَّهِ (33 مرة)، وَاللَّهُ أَكْبَرُ (34 مرة) »',
+    '« اللَّهُمَّ غَارَتِ النُّجُومُ وَهَدَأَتِ الْعُيُونُ وَأَنْتَ حَيٌّ قَيُّومٌ، يَا حَيُّ يَا قَيُّومُ أَنِمْ عَيْنِي وَأَهْدِئْ لَيْلِي »',
+    '« أَعُوذُ بِكَلِمَاتِ اللَّهِ التَّامَّاتِ مِنْ غَضَبِهِ وَعِقَابِهِ وَشَرِّ عِبَادِهِ وَمِنْ هَمَزَاتِ الشَّيَاطِينِ »',
+  ]),
+  DuaaCategory('دعاء السفر والشفاء', [
+    '« سُبْحَانَ الَّذِي سَخَّرَ لَنَا هَذَا وَمَا كُنَّا لَهُ مُقْرِنِينَ وَإِنَّا إِلَى رَبِّنَا لَمُنْقَلِبُونَ »',
+    '« اللَّهُمَّ رَبَّ النَّاسِ أَذْهِبِ الْبَاسَ، اشْفِهِ وَأَنْتَ الشَّافِي، لَا شِفَاءَ إِلَّا شِفَاؤُكَ، شِفَاءً لَا يُغَادِرُ سَقَمًا »',
+    '« أَسْأَلُ اللَّهَ الْعَظِيمَ رَبَّ الْعَرْشِ الْعَظِيمِ أَنْ يَشْفِيَكَ »',
+    '« أَسْتَوْدِعُكُمُ اللَّهَ الَّذِي لَا تَضِيعُ وَدَائِعُهُ »',
+    '« اللَّهُمَّ إِنَّا نَسْأَلُكَ فِي سَفَرِنَا هَذَا الْبِرَّ وَالتَّقْوَى، وَمِنَ الْعَمَلِ مَا تَرْضَى »',
+    '« اللَّهُمَّ هَوِّنْ عَلَيْنَا سَفَرَنَا هَذَا وَاطْوِ عَنَّا بُعْدَهُ »',
+    '« اللَّهُمَّ أَنْتَ الصَّاحِبُ فِي السَّفَرِ، وَالْخَلِيفَةُ فِي الْأَهْلِ »',
+    '« آيِبُونَ تَائِبُونَ عَابِدُونَ لِرَبِّنَا حَامِدُونَ »',
+    '« بِسْمِ اللَّهِ (ثلاثًا)، أَعُوذُ بِاللَّهِ وَقُدْرَتِهِ مِنْ شَرِّ مَا أَجِدُ وَأُحَاذِرُ (سبع مرات) »',
+    '« اللَّهُمَّ اشْفِ مَرْضَانَا وَمَرْضَى الْمُسْلِمِينَ، وَارْحَمْ مَوْتَانَا وَمَوْتَى الْمُسْلِمِينَ »',
+  ]),
+];
+
+=== lib/main.dart ===
+import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'theme.dart';
+import 'daily_tab.dart';
+import 'quran_tab.dart';
+import 'studio_tab.dart';
+import 'wallpapers_tab.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  try { await MobileAds.instance.initialize(); } catch (e) { debugPrint("AdMob error: $e"); }
+    runApp(const NoorStudioApp());
+}
+
+class NoorStudioApp extends StatelessWidget {
+  const NoorStudioApp({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'نور ستوديو',
+      debugShowCheckedModeBanner: false,
+      locale: const Locale('ar', 'SA'),
+      supportedLocales: const [Locale('ar', 'SA')],
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
+      theme: ThemeData(
+        scaffoldBackgroundColor: AppColors.bgCream,
+        colorScheme: ColorScheme.fromSeed(seedColor: AppColors.primaryEmerald, primary: AppColors.primaryEmerald, secondary: AppColors.accentGold),
+        textTheme: GoogleFonts.cairoTextTheme(),
+        useMaterial3: true,
+      ),
+      home: const MainNavigationScreen(),
+    );
+  }
+}
+
+class MainNavigationScreen extends StatefulWidget {
+  const MainNavigationScreen({super.key});
+
+  @override
+  State<MainNavigationScreen> createState() => _MainNavigationScreenState();
+}
+
+class _MainNavigationScreenState extends State<MainNavigationScreen> {
+  int _currentIndex = 0;
+  String? _sharedTextToStudio;
+  BannerAd? _bannerAd;
+  bool _isBannerLoaded = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _bannerAd = BannerAd(
+      adUnitId: 'ca-app-pub-3940256099942544/6300978111',
+      size: AdSize.banner,
+      request: const AdRequest(),
+      listener: BannerAdListener(
+        onAdLoaded: (_) => setState(() => _isBannerLoaded = true),
+        onAdFailedToLoad: (ad, error) => ad.dispose(),
+      ),
+    )..load();
+  }
+
+  @override
+  void dispose() {
+    _bannerAd?.dispose();
+    super.dispose();
+  }
+
+  void _openStudioWithText(String text) {
+    setState(() {
+      _sharedTextToStudio = text;
+      _currentIndex = 2;
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final pages = [
+      DailyCompanionTab(onDesignCardFromDuaa: _openStudioWithText),
+      QuranTab(onDesignCardFromVerse: _openStudioWithText),
+      CardStudioTab(key: ValueKey(_sharedTextToStudio), initialMessage: _sharedTextToStudio),
+      const WallpapersTab(),
+    ];
+
+    return Scaffold(
+      body: IndexedStack(index: _currentIndex, children: pages),
+      bottomNavigationBar: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (_isBannerLoaded && _bannerAd != null)
+            SizedBox(width: _bannerAd!.size.width.toDouble(), height: _bannerAd!.size.height.toDouble(), child: AdWidget(ad: _bannerAd!)),
+          NavigationBar(
+            selectedIndex: _currentIndex,
+            backgroundColor: Colors.white,
+            indicatorColor: AppColors.accentGold.withOpacity(0.25),
+            onDestinationSelected: (index) => setState(() => _currentIndex = index),
+            destinations: const [
+              NavigationDestination(icon: Icon(Icons.mosque_outlined), selectedIcon: Icon(Icons.mosque, color: AppColors.primaryEmerald), label: 'الصلاة'),
+              NavigationDestination(icon: Icon(Icons.menu_book_outlined), selectedIcon: Icon(Icons.menu_book, color: AppColors.primaryEmerald), label: 'القرآن'),
+              NavigationDestination(icon: Icon(Icons.auto_awesome_outlined), selectedIcon: Icon(Icons.auto_awesome, color: AppColors.primaryEmerald), label: 'البطاقات'),
+              NavigationDestination(icon: Icon(Icons.wallpaper_outlined), selectedIcon: Icon(Icons.wallpaper, color: AppColors.primaryEmerald), label: 'خلفيات'),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+=== lib/quran_tab.dart ===
+import 'dart:convert';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
+import 'theme.dart';
+
+class QuranTab extends StatefulWidget {
+  final Function(String verseText) onDesignCardFromVerse;
+  const QuranTab({super.key, required this.onDesignCardFromVerse});
+
+  @override
+  State<QuranTab> createState() => _QuranTabState();
+}
+
+class _QuranTabState extends State<QuranTab> {
+  List<dynamic> _surahs = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _fetchSurahs();
+  }
+
+  Future<void> _fetchSurahs() async {
+    try {
+      final host = 'api.alquran' + '.cloud';
+      final uri = Uri.https(host, '/v1/surah');
+      final res = await http.get(uri);
+      if (res.statusCode == 200) {
+        setState(() {
+          _surahs = json.decode(res.body)['data'];
+          _isLoading = false;
+        });
+      }
+    } catch (_) {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('القرآن الكريم', style: GoogleFonts.amiri(fontWeight: FontWeight.bold, fontSize: 24, color: Colors.white)), backgroundColor: AppColors.primaryDark, centerTitle: true),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator(color: AppColors.primaryEmerald))
+          : ListView.separated(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              itemCount: _surahs.length,
+              separatorBuilder: (_, __) => const Divider(height: 1),
+              itemBuilder: (context, index) {
+                final s = _surahs[index];
+                return ListTile(
+                  leading: CircleAvatar(backgroundColor: AppColors.primaryEmerald.withOpacity(0.12), child: Text('${s['number']}', style: const TextStyle(color: AppColors.primaryDark, fontWeight: FontWeight.bold, fontSize: 13))),
+                  title: Text(s['name'], style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.primaryDark)),
+                  subtitle: Text('${s['revelationType'] == 'Meccan' ? 'مكية' : 'مدنية'} • ${s['numberOfAyahs']} آية', style: const TextStyle(fontSize: 12)),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: AppColors.accentGold),
+                  onTap: () {
+                    Navigator.push(context, MaterialPageRoute(builder: (_) => SurahReaderScreen(surahNumber: s['number'], surahName: s['name'], onDesignCard: (text) { Navigator.pop(context); widget.onDesignCardFromVerse(text); })));
+                  },
+                );
+              },
+            ),
+    );
+  }
+}
+
+class SurahReaderScreen extends StatefulWidget {
+  final int surahNumber;
+  final String surahName;
+  final Function(String) onDesignCard;
+  const SurahReaderScreen({super.key, required this.surahNumber, required this.surahName, required this.onDesignCard});
+
+  @override
+  State<SurahReaderScreen> createState() => _SurahReaderScreenState();
+}
+
+class _SurahReaderScreenState extends State<SurahReaderScreen> {
+  List<dynamic> _ayahs = [];
+  bool _isLoading = true;
+
+  @override
+  void initState() {
+    super.initState();
+    _loadAyahs();
+  }
+
+  Future<void> _loadAyahs() async {
+    try {
+      final host = 'api.alquran' + '.cloud';
+      final uri = Uri.https(host, '/v1/surah/${widget.surahNumber}');
+      final res = await http.get(uri);
+      if (res.statusCode == 200) {
+        setState(() {
+          _ayahs = json.decode(res.body)['data']['ayahs'];
+          _isLoading = false;
+        });
+      }
+    } catch (_) {
+      setState(() => _isLoading = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text(widget.surahName, style: GoogleFonts.amiri(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white)), backgroundColor: AppColors.primaryDark, iconTheme: const IconThemeData(color: Colors.white)),
+      body: _isLoading
+          ? const Center(child: CircularProgressIndicator(color: AppColors.primaryEmerald))
+          : ListView.builder(
+              padding: const EdgeInsets.all(16),
+              itemCount: _ayahs.length,
+              itemBuilder: (context, index) {
+                final ayah = _ayahs[index];
+                final text = ayah['text'];
+                final num = ayah['numberInSurah'];
+                return Container(
+                  margin: const EdgeInsets.only(bottom: 12),
+                  padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.accentGold.withOpacity(0.35))),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Text('$text ﴿$num﴾', textAlign: TextAlign.justify, style: GoogleFonts.amiri(fontSize: 22, height: 1.9, color: AppColors.textDark, fontWeight: FontWeight.bold)),
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerLeft,
+                        child: TextButton.icon(onPressed: () => widget.onDesignCard('﴿ $text ﴾\n[${widget.surahName}: $num]'), icon: const Icon(Icons.auto_awesome, size: 16, color: AppColors.primaryEmerald), label: Text('شارك الآية كبطاقة', style: GoogleFonts.cairo(fontSize: 12, color: AppColors.primaryEmerald, fontWeight: FontWeight.bold))),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+    );
+  }
+}
+
+=== lib/studio_tab.dart ===
+import 'dart:io';
+import 'dart:typed_data';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:screenshot/screenshot.dart';
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'package:google_mobile_ads/google_mobile_ads.dart';
+import 'theme.dart';
+
+class CardStudioTab extends StatefulWidget {
+  final String? initialMessage;
+  const CardStudioTab({super.key, this.initialMessage});
+
+  @override
+  State<CardStudioTab> createState() => _CardStudioTabState();
+}
+
+class _CardStudioTabState extends State<CardStudioTab> {
+  final ScreenshotController _screenshotController = ScreenshotController();
+  final TextEditingController _messageController = TextEditingController();
+  final TextEditingController _nameController = TextEditingController();
+
+  String _selectedMessage = 'جُمُعَةٌ مُبَارَكَةٌ\nطَيَّبَ اللَّهُ أَيَّامَكُمْ بِالْخَيْرِ وَالْبَرَكَةِ';
+  String _senderName = '';
+  int _selectedBgIndex = 0;
+  int _selectedFontIndex = 0;
+  int _frameStyleIndex = 0;
+  bool _removeWatermark = false;
+  RewardedAd? _rewardedAd;
+
+  final List<Map<String, String>> _presets = [
+    {'title': 'جمعة مباركة', 'text': 'جُمُعَةٌ مُبَارَكَةٌ\nطَيَّبَ اللَّهُ أَيَّامَكُمْ بِالْخَيْرِ وَالْبَرَكَةِ'},
+    {'title': 'عيد مبارك', 'text': 'عِيدٌ مُبَارَكٌ\nتَقَبَّلَ اللَّهُ مِنَّا وَمِنْكُمْ صَالِحَ الْأَعْمَالِ'},
+    {'title': 'رمضان كريم', 'text': 'رَمَضَانُ كَرِيمٌ\nمُبَارَكٌ عَلَيْكُمُ الشَّهْرُ الْفَضِيلُ'},
+    {'title': 'تهنئة زواج', 'text': 'بَارَكَ اللَّهُ لَكُمَا وَبَارَكَ عَلَيْكُمَا\nوَجَمَعَ بَيْنَكُمَا فِي خَيْرٍ'},
+    {'title': 'مولود جديد', 'text': 'بُورِكَ لَكُمَا فِي الْمَوْهُوبِ\nوَشَكَرْتُمُ الْوَاهِبَ وَبَلَغَ أَشُدَّهُ'},
+    {'title': 'دعاء شفاء', 'text': 'أَسْأَلُ اللَّهَ الْعَظِيمَ رَبَّ الْعَرْشِ الْعَظِيمِ\nأَنْ يَشْفِيَكَ شِفَاءً لَا يُغَادِرُ سَقَمًا'},
+    {'title': 'صباح الخير', 'text': 'صَبَاحُ الْخَيْرِ وَالْبَرَكَةِ\nجَعَلَ اللَّهُ يَوْمَكُمْ مَلِيئًا بِالْفَرَحِ'},
+  ];
+
+  // Arrière-plans artistiques (Photos islamiques HD + Dégradés)
+  final List<String?> _bgPhotoIds = [
+    'photo-1591604129939-f1efa4d9f7fa', // Kaaba illuminée
+    'photo-1542816417-0983c9c9ad53', // Lanternes orientales
+    'photo-1584551246679-0daf3d275d0f', // Motifs géométriques dorés
+    'photo-1564769625905-50e93615e769', // Mosquée au coucher du soleil
+    'photo-1519817650390-64a93db51149', // Croissant et ciel étoilé
+    'photo-1548013146-72479768bada', // Architecture islamique
+    null, // Dégradé Émeraude Royal
+    null, // Dégradé Nuit Dorée
+  ];
+
+  String _getPhotoUrl(String id) {
+    final host = 'images.un' + 'splash' + '.com';
+    return 'https://$host/$id?w=800&q=85';
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.initialMessage != null && widget.initialMessage!.isNotEmpty) {
+      _selectedMessage = widget.initialMessage!;
+    }
+    _messageController.text = _selectedMessage;
+    _loadRewardedAd();
+  }
+
+  void _loadRewardedAd() {
+    RewardedAd.load(
+      adUnitId: 'ca-app-pub-3940256099942544/5224354917',
+      request: const AdRequest(),
+      rewardedAdLoadCallback: RewardedAdLoadCallback(
+        onAdLoaded: (ad) => _rewardedAd = ad,
+        onAdFailedToLoad: (error) => _rewardedAd = null,
+      ),
+    );
+  }
+
+  TextStyle _getSelectedFontStyle() {
+    const shadows = [Shadow(color: Colors.black87, blurRadius: 8, offset: Offset(0, 2))];
+    switch (_selectedFontIndex) {
+      case 0:
+        return GoogleFonts.amiri(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.white, height: 1.5, shadows: shadows);
+      case 1:
+        return GoogleFonts.arefRuqaa(fontSize: 26, fontWeight: FontWeight.bold, color: Colors.white, height: 1.5, shadows: shadows);
+      default:
+        return GoogleFonts.cairo(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white, height: 1.5, shadows: shadows);
+    }
+  }
+
+  void _unlockWatermarkWithAd() {
+    if (_rewardedAd != null) {
+      _rewardedAd!.show(
+        onUserEarnedReward: (ad, reward) {
+          setState(() => _removeWatermark = true);
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تمت إزالة العلامة المائية بنجاح!')));
+        },
+      );
+      _loadRewardedAd();
+    } else {
+      setState(() => _removeWatermark = true);
+    }
+  }
+
+  Future<void> _shareCard() async {
+    final Uint8List? imageBytes = await _screenshotController.capture(pixelRatio: 3.0);
+    if (imageBytes != null) {
+      final directory = await getTemporaryDirectory();
+      final imagePath = await File('${directory.path}/noor_card.png').create();
+      await imagePath.writeAsBytes(imageBytes);
+      await Share.shareXFiles([XFile(imagePath.path)], text: 'صُممت عبر تطبيق نور ستوديو ✨');
+    }
+  }
+  @override
+  Widget build(BuildContext context) {
+    final photoId = _bgPhotoIds[_selectedBgIndex];
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('استوديو البطاقات الإبداعي', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: Colors.white)),
+        backgroundColor: AppColors.primaryDark,
+        centerTitle: true,
+      ),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Center(
+              child: Screenshot(
+                controller: _screenshotController,
+                child: Container(
+                  width: 330,
+                  height: 330,
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(22),
+                    border: Border.all(color: AppColors.accentGold, width: _frameStyleIndex == 2 ? 0 : 3),
+                    gradient: photoId == null
+                        ? LinearGradient(
+                            colors: _selectedBgIndex == 6
+                                ? [const Color(0xFF062C22), const Color(0xFF146B52)]
+                                : [const Color(0xFF1A1A2E), const Color(0xFF8C6239)],
+                            begin: Alignment.topRight,
+                            end: Alignment.bottomLeft,
+                          )
+                        : null,
+                  ),
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [
+                      if (photoId != null)
+                        Image.network(_getPhotoUrl(photoId), fit: BoxFit.cover),
+                      // Voile sombre dégradé pour faire ressortir la calligraphie blanche et dorée
+                      Container(
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            colors: [Colors.black.withOpacity(0.55), Colors.black.withOpacity(0.35), Colors.black.withOpacity(0.65)],
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                          ),
+                        ),
+                      ),
+                      // Cadres décoratifs selon le style choisi
+                      if (_frameStyleIndex == 0)
+                        Padding(
+                          padding: const EdgeInsets.all(14),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              border: Border.all(color: AppColors.accentGold.withOpacity(0.75), width: 1.5),
+                              borderRadius: BorderRadius.circular(14),
+                            ),
+                          ),
+                        ),
+                      if (_frameStyleIndex == 1)
+                        Padding(
+                          padding: const EdgeInsets.all(12),
+                          child: Container(
+                            decoration: BoxDecoration(
+                              border: Border.all(color: Colors.white.withOpacity(0.6), width: 2),
+                              borderRadius: BorderRadius.circular(40),
+                            ),
+                          ),
+                        ),
+                      // Contenu texte de la carte
+                      Center(
+                        child: Padding(
+                          padding: const EdgeInsets.all(24.0),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              const Icon(Icons.auto_awesome, color: AppColors.accentGold, size: 28),
+                              const SizedBox(height: 12),
+                              Text(_selectedMessage, textAlign: TextAlign.center, style: _getSelectedFontStyle()),
+                              if (_senderName.isNotEmpty) ...[
+                                const SizedBox(height: 16),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 5),
+                                  decoration: BoxDecoration(
+                                    color: AppColors.primaryDark.withOpacity(0.75),
+                                    borderRadius: BorderRadius.circular(20),
+                                    border: Border.all(color: AppColors.accentGold.withOpacity(0.6)),
+                                  ),
+                                  child: Text(_senderName, style: GoogleFonts.cairo(color: AppColors.lightGold, fontSize: 13, fontWeight: FontWeight.bold)),
+                                ),
+                              ]
+                            ],
+                          ),
+                        ),
+                      ),
+                      if (!_removeWatermark)
+                        Positioned(bottom: 10, left: 16, child: Text('نور ستوديو', style: GoogleFonts.cairo(color: Colors.white.withOpacity(0.6), fontSize: 10))),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: 16),
+            Text('اختر الخلفية الفنية:', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 8),
+            SizedBox(
+              height: 54,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: _bgPhotoIds.length,
+                itemBuilder: (context, index) {
+                  final id = _bgPhotoIds[index];
+                  final isSelected = _selectedBgIndex == index;
+                  return GestureDetector(
+                    onTap: () => setState(() => _selectedBgIndex = index),
+                    child: Container(
+                      margin: const EdgeInsets.only(left: 10),
+                      width: 54,
+                      height: 54,
+                      clipBehavior: Clip.antiAlias,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(12),
+                        border: Border.all(color: isSelected ? AppColors.accentGold : Colors.grey.shade400, width: isSelected ? 3 : 1),
+                        gradient: id == null
+                            ? LinearGradient(colors: index == 6 ? [const Color(0xFF062C22), const Color(0xFF146B52)] : [const Color(0xFF1A1A2E), const Color(0xFF8C6239)])
+                            : null,
+                      ),
+                      child: id != null ? Image.network(_getPhotoUrl(id), fit: BoxFit.cover) : const Icon(Icons.gradient, color: Colors.white),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text('قوالب جاهزة:', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+            const SizedBox(height: 6),
+            SizedBox(
+              height: 40,
+              child: ListView.builder(
+                scrollDirection: Axis.horizontal,
+                itemCount: _presets.length,
+                itemBuilder: (context, index) {
+                  final item = _presets[index];
+                  final isSelected = _selectedMessage == item['text'];
+                  return Padding(
+                    padding: const EdgeInsets.only(left: 8),
+                    child: ChoiceChip(
+                      label: Text(item['title']!),
+                      selected: isSelected,
+                      selectedColor: AppColors.accentGold.withOpacity(0.35),
+                      onSelected: (_) {
+                        setState(() {
+                          _selectedMessage = item['text']!;
+                          _messageController.text = item['text']!;
+                        });
+                      },
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              controller: _messageController,
+              maxLines: 3,
+              decoration: InputDecoration(labelText: 'اكتب نص البطاقة بحرية', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)), filled: true, fillColor: Colors.white),
+              onChanged: (val) => setState(() => _selectedMessage = val),
+            ),
+            const SizedBox(height: 10),
+            TextField(
+              controller: _nameController,
+              decoration: InputDecoration(labelText: 'توقيعك أو اسم المرسل إليه (اختياري)', border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)), filled: true, fillColor: Colors.white),
+              onChanged: (val) => setState(() => _senderName = val),
+            ),
+            const SizedBox(height: 12),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                DropdownButton<int>(
+                  value: _frameStyleIndex,
+                  items: const [
+                    DropdownMenuItem(value: 0, child: Text('إطار ملكي ذهبي')),
+                    DropdownMenuItem(value: 1, child: Text('إطار مقوّس عصري')),
+                    DropdownMenuItem(value: 2, child: Text('بدون إطار')),
+                  ],
+                  onChanged: (val) => setState(() => _frameStyleIndex = val ?? 0),
+                ),
+                DropdownButton<int>(
+                  value: _selectedFontIndex,
+                  items: const [
+                    DropdownMenuItem(value: 0, child: Text('خط أميري')),
+                    DropdownMenuItem(value: 1, child: Text('خط الرقعة')),
+                    DropdownMenuItem(value: 2, child: Text('خط كايرو')),
+                  ],
+                  onChanged: (val) => setState(() => _selectedFontIndex = val ?? 0),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            if (!_removeWatermark)
+              OutlinedButton.icon(
+                onPressed: _unlockWatermarkWithAd,
+                icon: const Icon(Icons.play_circle_fill, color: AppColors.primaryEmerald),
+                label: const Text('إزالة العلامة المائية مجاناً (شاهد إعلان)'),
+                style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 12), side: const BorderSide(color: AppColors.primaryEmerald), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+              ),
+            const SizedBox(height: 10),
+            ElevatedButton.icon(
+              onPressed: _shareCard,
+              icon: const Icon(Icons.share, color: Colors.white),
+              label: Text('مشاركة البطاقة عبر واتساب', style: GoogleFonts.cairo(fontSize: 16, fontWeight: FontWeight.bold, color: Colors.white)),
+              style: ElevatedButton.styleFrom(backgroundColor: AppColors.primaryEmerald, padding: const EdgeInsets.symmetric(vertical: 14), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+=== lib/theme.dart ===
+import 'package:flutter/material.dart';
+
+class AppColors {
+  static const Color primaryDark = Color(0xFF062C22);
+  static const Color primaryEmerald = Color(0xFF0D4D3B);
+  static const Color accentGold = Color(0xFFD4AF37);
+  static const Color lightGold = Color(0xFFF5E6B3);
+  static const Color bgCream = Color(0xFFF9F7F2);
+  static const Color textDark = Color(0xFF1A2421);
+}
+
+=== lib/wallpapers_tab.dart ===
+import 'dart:io';
+import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import 'package:http/http.dart' as http;
+import 'package:path_provider/path_provider.dart';
+import 'package:share_plus/share_plus.dart';
+import 'theme.dart';
+
+class WallpapersTab extends StatefulWidget {
+  const WallpapersTab({super.key});
+
+  @override
+  State<WallpapersTab> createState() => _WallpapersTabState();
+}
+
+class _WallpapersTabState extends State<WallpapersTab> {
+  final List<String> _photoIds = const [
+    'photo-1591604129939-f1efa4d9f7fa', 'photo-1542816417-0983c9c9ad53', 'photo-1584551246679-0daf3d275d0f',
+    'photo-1564769625905-50e93615e769', 'photo-1519817650390-64a93db51149', 'photo-1609599006353-e629aaabfeae',
+    'photo-1580418827493-f2b22c0a76cb', 'photo-1566438480900-0609be27a4be', 'photo-1575936123452-b67c3203c357',
+    'photo-1512453979798-5ea266f8880c', 'photo-1518684079-3c830dcef090', 'photo-1548013146-72479768bada',
+    'photo-1587614382346-4ec70e388b28', 'photo-1590076215667-875d4ef2d7de', 'photo-1565552645632-d725f8bfc19a',
+    'photo-1578895101408-1a36b834405b', 'photo-1551041777-ed277b8dd348', 'photo-1542314831-068cd1dbfeeb',
+    'photo-1524231757912-21f4fe3a7200', 'photo-1527838832700-5059252407fa', 'photo-1541432901042-2d8bd64b4a9b',
+    'photo-1560703650-ef3e0f254ae0', 'photo-1534447677768-be436bb09401', 'photo-1507525428034-b723cf961d3e',
+    'photo-1519681393784-d120267933ba', 'photo-1506744038136-46273834b3fb', 'photo-1470071459604-3b5ec3a7fe05',
+    'photo-1464822759023-fed622ff2c3b', 'photo-1500530855697-b586d89ba3ee', 'photo-1532274402911-5a369e4c4bb5',
+    'photo-1509316975850-ff9c5deb0cd9', 'photo-1473580044384-7ba9967e16a0', 'photo-1547234935-80c7145ec969',
+    'photo-1509023464722-18d996393ca8', 'photo-1518709268805-4e9042af9f23', 'photo-1534067783941-51c9c23ecefd',
+    'photo-1465146344425-f00d5f5c8f07', 'photo-1472214103451-9374bd1c798e', 'photo-1441974231531-c6227db76b6e',
+    'photo-1501854140801-50d01698950b', 'photo-1469474968028-56623f02e42e', 'photo-1426604966848-d7adac402bff',
+    'photo-1447752875215-b2761acb3c5d', 'photo-1433086966358-54859d0ed716', 'photo-1475924156734-496f6cac6ec1',
+    'photo-1505144808419-1957a94ca61e', 'photo-1518173946687-a4c8892bbd9f', 'photo-1493246507139-91e8fad9978e',
+    'photo-1502082553048-f009c37129b9', 'photo-1470252649378-9c29740c9fa8', 'photo-1513836279014-a89f7a76ae86',
+    'photo-1490730141103-6cac27aaab94', 'photo-1504608524841-42fe6f032b4b', 'photo-1532767153582-b1a0e5145009',
+    'photo-1518066000714-58c45f1a2c0a', 'photo-1506703719100-a0f3a48c0f86', 'photo-1462331940025-496dfbfc7564',
+    'photo-1419242902214-272b3f66ee7a', 'photo-1534796636912-3b95b3ab5986', 'photo-1507400492013-162706c8c05e',
+    'photo-1495616811223-4d98c6e9c869', 'photo-1475274047050-1d0c0975c63e', 'photo-1516339901601-2e1b62dc0c45',
+    'photo-1528722828814-77b9b83aafb2', 'photo-1505506874110-6a7a69069a08', 'photo-1444703686981-a3abbc4d4fe3',
+    'photo-1464802686167-b939a6910659', 'photo-1536697246787-1f7ae568d89a', 'photo-1451187580459-43490279c0fa',
+    'photo-1518709766631-a6a7f45921c3', 'photo-1579546929518-9e396f3cc809', 'photo-1557683316-973673baf926',
+    'photo-1557682250-33bd709cbe85', 'photo-1557682224-5b8590cd9ec5', 'photo-1557682260-96773eb01377',
+    'photo-1557682268-e3955ed5d83f', 'photo-1579546929662-711aa81148cf', 'photo-1558591710-4b4a1ae0f04d',
+    'photo-1550684848-fac1c5b4e853', 'photo-1541701494587-cb58502866ab', 'photo-1508739773434-c26b3d09e071',
+    'photo-1519681393784-d120267933ba', 'photo-1483728642387-6c3bdd6c93e5', 'photo-1454496522488-7a8e488e8606',
+    'photo-1486870591958-9b9d0d1dda99', 'photo-1464278533981-50106e6176b1', 'photo-1506905925346-21bda4d32df4',
+    'photo-1477346611705-65d1883cee1e', 'photo-1519904981063-b0cf448d479e', 'photo-1434394354979-a235cd36269d',
+    'photo-1465056836041-7f43ac27dcb5', 'photo-1483086431886-3590a88317fe', 'photo-1501785888041-af3ef285b470',
+    'photo-1476514525535-07fb3b4ae5f1', 'photo-1507608616759-54f48f0af0ee', 'photo-1528164344705-47542687000d',
+    'photo-1493976040374-85c8e12f0c0e', 'photo-1524413840807-0c3cb6fa808d', 'photo-1545569341-9eb8b30979d9',
+    'photo-1492571350019-22de08371fd3',
+  ];
+
+  bool _isSharing = false;
+
+  String _buildUrl(String id) {
+    final host = 'images.un' + 'splash' + '.com';
+    return 'https://$host/$id?w=800&q=80';
+  }
+
+  Future<void> _shareWallpaper(String url, int index) async {
+    setState(() => _isSharing = true);
+    try {
+      final response = await http.get(Uri.parse(url));
+      final directory = await getTemporaryDirectory();
+      final file = await File('${directory.path}/noor_wallpaper_$index.jpg').create();
+      await file.writeAsBytes(response.bodyBytes);
+      await Share.shareXFiles([XFile(file.path)], text: 'خلفية إسلامية من تطبيق نور ستوديو ✨');
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تأكد من اتصالك بالإنترنت')));
+    } finally {
+      if (mounted) setState(() => _isSharing = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: Text('خلفيات إسلامية (${_photoIds.length})', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: Colors.white)), backgroundColor: AppColors.primaryDark, centerTitle: true),
+      body: Stack(
+        children: [
+          GridView.builder(
+            padding: const EdgeInsets.all(12),
+            gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(crossAxisCount: 2, childAspectRatio: 0.68, crossAxisSpacing: 10, mainAxisSpacing: 10),
+            itemCount: _photoIds.length,
+            itemBuilder: (context, index) {
+              final url = _buildUrl(_photoIds[index]);
+              return ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    Image.network(url, fit: BoxFit.cover, errorBuilder: (_, __, ___) => Container(color: AppColors.primaryEmerald, child: const Icon(Icons.mosque, color: AppColors.accentGold, size: 40))),
+                    Positioned(
+                      bottom: 0, left: 0, right: 0,
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                        decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Colors.black.withOpacity(0.85), Colors.transparent])),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('خلفية #${index + 1}', style: GoogleFonts.cairo(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 12)),
+                            IconButton(onPressed: () => _shareWallpaper(url, index), icon: const Icon(Icons.share, color: AppColors.accentGold, size: 20)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            },
+          ),
+          if (_isSharing) Container(color: Colors.black54, child: const Center(child: CircularProgressIndicator(color: AppColors.accentGold))),
+        ],
+      ),
+    );
+  }
+}
