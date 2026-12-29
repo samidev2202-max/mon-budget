@@ -6,7 +6,7 @@ import 'package:flutter/services.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:adhan/adhan.dart';
 import 'package:intl/intl.dart' hide TextDirection;
-import 'package:flutter_compass/flutter_compass.dart';
+import 'package:sensors_plus/sensors_plus.dart';
 import 'package:http/http.dart' as http;
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:permission_handler/permission_handler.dart';
@@ -325,27 +325,35 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24), side: const BorderSide(color: AppColors.accentGold, width: 2)),
         title: Text('اتجاه القبلة ($_cityName)', textAlign: TextAlign.center, style: GoogleFonts.cairo(color: AppColors.lightGold, fontWeight: FontWeight.bold, fontSize: 18)),
         content: SizedBox(
-          height: 300,
-          child: StreamBuilder<CompassEvent>(
-            stream: FlutterCompass.events,
+          height: 310,
+          child: StreamBuilder<MagnetometerEvent>(
+            stream: magnetometerEventStream(),
             builder: (context, snapshot) {
-              double? heading = snapshot.data?.heading;
               final qiblaDeg = _toWesternDigits(_qiblaDirection.toStringAsFixed(0));
-              if (heading == null) {
+              if (!snapshot.hasData) {
                 return Center(
-                  child: Text('زاوية القبلة: $qiblaDeg°\nحرّك الهاتف بشكل رقم 8 لمعايرة البوصلة أو فعّل الموقع (GPS)', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    children: [
+                      const CircularProgressIndicator(color: AppColors.accentGold),
+                      const SizedBox(height: 16),
+                      Text('جاري تشغيل البوصلة...\nزاوية القبلة: $qiblaDeg°', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
+                    ],
+                  ),
                 );
               }
+              final event = snapshot.data!;
+              double heading = math.atan2(-event.x, event.y) * (180 / math.pi);
               double normalizedHeading = (heading + 360) % 360;
               double diff = (_qiblaDirection - normalizedHeading + 540) % 360 - 180;
-              bool isAligned = diff.abs() < 8.0;
+              bool isAligned = diff.abs() < 10.0;
               double dialRotation = -normalizedHeading * (math.pi / 180);
               double qiblaAngleOnDial = _qiblaDirection * (math.pi / 180);
 
               return Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Text(isAligned ? 'أنت الآن باتجاه القبلة الصحيح ✓' : 'أدر الهاتف حتى تصل الكعبة للأعلى', style: GoogleFonts.cairo(color: isAligned ? Colors.greenAccent : AppColors.lightGold, fontWeight: FontWeight.bold, fontSize: 14)),
+                  Text(isAligned ? 'أنت الآن باتجاه القبلة الصحيح ✓' : 'أدر الهاتف أفقياً حتى تصل الكعبة للأعلى', style: GoogleFonts.cairo(color: isAligned ? Colors.greenAccent : AppColors.lightGold, fontWeight: FontWeight.bold, fontSize: 13)),
                   const SizedBox(height: 8),
                   const Icon(Icons.arrow_drop_down, color: Colors.greenAccent, size: 32),
                   Transform.rotate(
