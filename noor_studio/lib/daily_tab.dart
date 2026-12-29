@@ -115,12 +115,13 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
       await _schedulePrayerNotifications();
 
       const testDetails = AndroidNotificationDetails(
-        'prayer_times_channel',
+        'prayer_adhan_channel',
         'مواقيت الصلاة',
         channelDescription: 'تنبيهات أوقات الصلاة اليومية',
         importance: Importance.max,
         priority: Priority.high,
         playSound: true,
+        sound: RawResourceAndroidNotificationSound('adhan'),
       );
       await _notificationsPlugin.show(
         99,
@@ -152,12 +153,13 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
     ];
 
     const androidDetails = AndroidNotificationDetails(
-      'prayer_times_channel',
+      'prayer_adhan_channel',
       'مواقيت الصلاة',
       channelDescription: 'تنبيهات أوقات الصلاة اليومية',
       importance: Importance.max,
       priority: Priority.high,
       playSound: true,
+        sound: RawResourceAndroidNotificationSound('adhan'),
     );
     const notifDetails = NotificationDetails(android: androidDetails);
 
