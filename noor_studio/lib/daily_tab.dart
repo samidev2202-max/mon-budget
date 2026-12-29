@@ -329,7 +329,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
     if (perm.isGranted) {
       try {
         final pos = await Geolocator.getCurrentPosition(
-          locationSettings: const LocationSettings(accuracy: LocationAccuracy.medium, timeLimit: Duration(seconds: 4)),
+          desiredAccuracy: LocationAccuracy.medium, timeLimit: const Duration(seconds: 4),
         );
         if (mounted) {
           setState(() {
