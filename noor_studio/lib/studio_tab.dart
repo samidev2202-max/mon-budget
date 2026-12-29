@@ -27,6 +27,7 @@ class _CardStudioTabState extends State<CardStudioTab> {
   int _selectedFontIndex = 0;
   int _frameStyleIndex = 0;
   bool _removeWatermark = false;
+  bool _isStoryFormat = false;
   RewardedAd? _rewardedAd;
 
   final List<Map<String, String>> _presets = [
@@ -130,8 +131,8 @@ class _CardStudioTabState extends State<CardStudioTab> {
               child: Screenshot(
                 controller: _screenshotController,
                 child: Container(
-                  width: 330,
-                  height: 330,
+                  width: _isStoryFormat ? 270 : 330,
+                  height: _isStoryFormat ? 460 : 330,
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
                     borderRadius: BorderRadius.circular(22),
@@ -216,6 +217,15 @@ class _CardStudioTabState extends State<CardStudioTab> {
               ),
             ),
             const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                ChoiceChip(label: const Text('مربع (1:1)'), selected: !_isStoryFormat, onSelected: (_) => setState(() => _isStoryFormat = false)),
+                const SizedBox(width: 10),
+                ChoiceChip(label: const Text('ستوري واتساب (9:16)'), selected: _isStoryFormat, onSelected: (_) => setState(() => _isStoryFormat = true)),
+              ],
+            ),
+            const SizedBox(height: 10),
             Text('اختر الخلفية الفنية:', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             SizedBox(

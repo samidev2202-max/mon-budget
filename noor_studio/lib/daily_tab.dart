@@ -1,3 +1,4 @@
+import 'package:hijri/hijri_calendar.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -32,6 +33,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
   int _selectedCategoryIndex = 0;
   int _tasbihCount = 0;
   bool _notificationsEnabled = true;
+  Map<String, bool> _donePrayers = {'fajr': false, 'dhuhr': false, 'asr': false, 'maghrib': false, 'isha': false};
 
   late PrayerTimes _prayerTimes;
   late double _qiblaDirection;
@@ -73,6 +75,10 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
     final savedLat = prefs.getDouble('saved_city_lat');
     final savedLng = prefs.getDouble('saved_city_lng');
     final savedNotif = prefs.getBool('prayer_notif_enabled') ?? true;
+    final todayKey = DateFormat('yyyy-MM-dd', 'en_US').format(DateTime.now());
+    for (final k in ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
+      _donePrayers[k] = prefs.getBool('done_${todayKey}_$k') ?? false;
+    }
 
     if (mounted) {
       setState(() {
@@ -399,7 +405,8 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
   @override
   Widget build(BuildContext context) {
     final currentCategory = kDuaaCategories[_selectedCategoryIndex];
-    final todayFormatted = _toWesternDigits(DateFormat('yyyy/MM/dd', 'en_US').format(DateTime.now()));
+    final hDate = HijriCalendar.now();
+    final todayFormatted = _toWesternDigits('${hDate.hDay}/${hDate.hMonth}/${hDate.hYear} هـ  •  ${DateFormat('yyyy/MM/dd', 'en_US').format(DateTime.now())}');
 
     return CustomScrollView(
       slivers: [
@@ -491,6 +498,8 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
           padding: const EdgeInsets.all(16),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
+              _buildPrayerTrackerCard(),
+              const SizedBox(height: 14),
               _buildTasbihCard(),
               const SizedBox(height: 20),
               Text('مكتبة الأذكار والأدعية', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 18, color: AppColors.primaryDark)),
@@ -535,6 +544,50 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
             children: [
               TextButton.icon(onPressed: () => widget.onDesignCardFromDuaa(duaa), icon: const Icon(Icons.auto_awesome, size: 18, color: AppColors.primaryEmerald), label: Text('صممها كبطاقة للمشاركة', style: GoogleFonts.cairo(color: AppColors.primaryEmerald, fontWeight: FontWeight.bold, fontSize: 13))),
             ],
+          ),
+        ],
+      ),
+    );
+  }
+
+
+  Widget _buildPrayerTrackerCard() {
+    final items = [
+      {'key': 'fajr', 'label': 'الفجر'},
+      {'key': 'dhuhr', 'label': 'الظهر'},
+      {'key': 'asr', 'label': 'العصر'},
+      {'key': 'maghrib', 'label': 'المغرب'},
+      {'key': 'isha', 'label': 'العشاء'},
+    ];
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18), border: Border.all(color: AppColors.accentGold.withOpacity(0.5))),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('متابعة صلوات اليوم ✓', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 15, color: AppColors.primaryDark)),
+          const SizedBox(height: 8),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: items.map((item) {
+              final k = item['key']!;
+              final done = _donePrayers[k] ?? false;
+              return GestureDetector(
+                onTap: () async {
+                  final prefs = await SharedPreferences.getInstance();
+                  final todayKey = DateFormat('yyyy-MM-dd', 'en_US').format(DateTime.now());
+                  setState(() => _donePrayers[k] = !done);
+                  await prefs.setBool('done_${todayKey}_$k', !done);
+                },
+                child: Column(
+                  children: [
+                    Icon(done ? Icons.check_circle : Icons.radio_button_unchecked, color: done ? AppColors.primaryEmerald : Colors.grey, size: 28),
+                    const SizedBox(height: 4),
+                    Text(item['label']!, style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold, color: done ? AppColors.primaryEmerald : AppColors.textDark)),
+                  ],
+                ),
+              );
+            }).toList(),
           ),
         ],
       ),

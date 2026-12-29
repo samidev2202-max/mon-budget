@@ -1,3 +1,4 @@
+import 'package:just_audio/just_audio.dart';
 import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
@@ -76,6 +77,28 @@ class SurahReaderScreen extends StatefulWidget {
 }
 
 class _SurahReaderScreenState extends State<SurahReaderScreen> {
+  final AudioPlayer _audioPlayer = AudioPlayer();
+  bool _isPlaying = false;
+
+  @override
+  void dispose() {
+    _audioPlayer.dispose();
+    super.dispose();
+  }
+
+  Future<void> _toggleAudio() async {
+    if (_isPlaying) {
+      await _audioPlayer.pause();
+      setState(() => _isPlaying = false);
+    } else {
+      final numStr = widget.surahNumber.toString().padLeft(3, '0');
+      final host = 'server8.mp3' + 'quran' + '.net';
+      final url = 'https://' + host + '/afs/' + numStr + '.mp3';
+      await _audioPlayer.setUrl(url);
+      _audioPlayer.play();
+      setState(() => _isPlaying = true);
+    }
+  }
   List<dynamic> _ayahs = [];
   bool _isLoading = true;
 
@@ -104,7 +127,14 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(widget.surahName, style: GoogleFonts.amiri(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white)), backgroundColor: AppColors.primaryDark, iconTheme: const IconThemeData(color: Colors.white)),
+      appBar: AppBar(title: Text(widget.surahName, style: GoogleFonts.amiri(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white)), backgroundColor: AppColors.primaryDark, iconTheme: const IconThemeData(color: Colors.white),
+        actions: [
+          IconButton(
+            onPressed: _toggleAudio,
+            icon: Icon(_isPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill, color: AppColors.accentGold, size: 30),
+            tooltip: 'استماع للسورة',
+          )
+        ]),
       body: _isLoading
           ? const Center(child: CircularProgressIndicator(color: AppColors.primaryEmerald))
           : ListView.builder(

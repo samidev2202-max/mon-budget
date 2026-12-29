@@ -1,9 +1,12 @@
 # This is a generated file; do not edit or check into version control.
+audio_session=/home/codespace/.pub-cache/hosted/pub.dev/audio_session-0.1.25/
 flutter_compass=/home/codespace/.pub-cache/hosted/pub.dev/flutter_compass-0.8.1/
 flutter_local_notifications=/home/codespace/.pub-cache/hosted/pub.dev/flutter_local_notifications-19.5.0/
 flutter_local_notifications_linux=/home/codespace/.pub-cache/hosted/pub.dev/flutter_local_notifications_linux-6.0.0/
 flutter_local_notifications_windows=/home/codespace/.pub-cache/hosted/pub.dev/flutter_local_notifications_windows-1.0.3/
 google_mobile_ads=/home/codespace/.pub-cache/hosted/pub.dev/google_mobile_ads-5.3.1/
+just_audio=/home/codespace/.pub-cache/hosted/pub.dev/just_audio-0.9.40/
+just_audio_web=/home/codespace/.pub-cache/hosted/pub.dev/just_audio_web-0.4.16/
 path_provider=/home/codespace/.pub-cache/hosted/pub.dev/path_provider-2.1.5/
 path_provider_android=/home/codespace/.pub-cache/hosted/pub.dev/path_provider_android-2.2.15/
 path_provider_foundation=/home/codespace/.pub-cache/hosted/pub.dev/path_provider_foundation-2.4.1/
