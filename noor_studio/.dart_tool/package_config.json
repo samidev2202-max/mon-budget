@@ -177,7 +177,7 @@
     },
     {
       "name": "geolocator",
-      "rootUri": "file:///home/codespace/.pub-cache/hosted/pub.dev/geolocator-13.0.2",
+      "rootUri": "file:///home/codespace/.pub-cache/hosted/pub.dev/geolocator-11.0.0",
       "packageUri": "lib/",
       "languageVersion": "2.15"
     },
@@ -201,9 +201,9 @@
     },
     {
       "name": "geolocator_web",
-      "rootUri": "file:///home/codespace/.pub-cache/hosted/pub.dev/geolocator_web-4.1.4",
+      "rootUri": "file:///home/codespace/.pub-cache/hosted/pub.dev/geolocator_web-3.0.0",
       "packageUri": "lib/",
-      "languageVersion": "3.5"
+      "languageVersion": "2.15"
     },
     {
       "name": "geolocator_windows",
@@ -674,7 +674,7 @@
       "languageVersion": "3.2"
     }
   ],
-  "generated": "2026-12-29T23:30:08.598618Z",
+  "generated": "2026-12-29T23:37:23.508797Z",
   "generator": "pub",
   "generatorVersion": "3.5.4",
   "flutterRoot": "file:///workspaces/mon-budget/flutter",
