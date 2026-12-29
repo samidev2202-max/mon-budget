@@ -1,0 +1,44 @@
+nohup: ignoring input
+
+Running Gradle task 'assembleRelease'...                        
+The message received from the daemon indicates that the daemon has disappeared.
+Build request sent: Build{id=99194432-4600-4089-a94c-f76671aa6c6a, currentDir=/workspaces/mon-budget/noor_studio/android}
+Attempting to read last messages from the daemon log...
+Daemon pid: 292465
+  log file: /home/codespace/.gradle/daemon/8.3/daemon-292465.out.log
+----- Last  20 lines from daemon log file - daemon-292465.out.log -----
+2026-12-29T09:09:13.518+0000 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] Command execution: started DaemonCommandExecution[command = Build{id=99194432-4600-4089-a94c-f76671aa6c6a, currentDir=/workspaces/mon-budget/noor_studio/android}, connection = DefaultDaemonConnection: socket connection from /127.0.0.1:37411 to /127.0.0.1:37944] after 0.0 minutes of idle
+2026-12-29T09:09:13.519+0000 [INFO] [org.gradle.launcher.daemon.server.DaemonRegistryUpdater] Marking the daemon as busy, address: [fd63305c-4130-43ee-9002-4b86cd690ab3 port:37411, addresses:[localhost/127.0.0.1]]
+2026-12-29T09:09:13.519+0000 [DEBUG] [org.gradle.launcher.daemon.registry.PersistentDaemonRegistry] Marking busy by address: [fd63305c-4130-43ee-9002-4b86cd690ab3 port:37411, addresses:[localhost/127.0.0.1]]
+2026-12-29T09:09:13.519+0000 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Waiting to acquire exclusive lock on daemon addresses registry.
+2026-12-29T09:09:13.520+0000 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Lock acquired on daemon addresses registry.
+2026-12-29T09:09:13.525+0000 [DEBUG] [org.gradle.cache.internal.DefaultFileLockManager] Releasing lock on daemon addresses registry.
+2026-12-29T09:09:13.526+0000 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] resetting idle timer
+2026-12-29T09:09:13.526+0000 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] daemon is running. Sleeping until state changes.
+2026-12-29T09:09:13.527+0000 [INFO] [org.gradle.launcher.daemon.server.exec.StartBuildOrRespondWithBusy] Daemon is about to start building Build{id=99194432-4600-4089-a94c-f76671aa6c6a, currentDir=/workspaces/mon-budget/noor_studio/android}. Dispatching build started information...
+2026-12-29T09:09:13.527+0000 [DEBUG] [org.gradle.launcher.daemon.server.SynchronizedDispatchConnection] thread 21: dispatching org.gradle.launcher.daemon.protocol.BuildStarted@2bea1fcb
+2026-12-29T09:09:13.532+0000 [DEBUG] [org.gradle.launcher.daemon.server.exec.EstablishBuildEnvironment] Configuring env variables: [PATH, DOTNET_USE_POLLING_FILE_WATCHER, CODESPACES, CODESPACE_VSCODE_FOLDER, PROMPT_DIRTRIM, VSCODE_GIT_IPC_HANDLE, VSCODE_PYTHON_AUTOACTIVATE_GUARD, PIPX_HOME, ANDROID_HOME, HUGO_DIR, MAVEN_ROOT, MAVEN_HOME, GITHUB_API_URL, ORYX_PREFER_USER_INSTALLED_SDKS, COLORTERM, DOCKER_BUILDKIT, SDKMAN_DIR, VSCODE_GIT_ASKPASS_NODE, PWD, TERM_PROGRAM_VERSION, GIT_ASKPASS, CONDA_SCRIPT, SDKMAN_BROKER_API, HUGO_ROOT, NVM_CD_FLAGS, LESSOPEN, SHELL, SDKMAN_CANDIDATES_API, GITHUB_TOKEN, GITHUB_GRAPHQL_URL, GOPATH, OLDPWD, DEBIAN_FLAVOR, GITHUB_CODESPACE_TOKEN, ContainerVersion, PHP_PATH, RAILS_DEVELOPMENT_HOSTS, GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN, DOTNET_ROOT, NVM_SYMLINK_CURRENT, PYTHON_ROOT, DEBUGINFOD_URLS, GITHUB_USER, LS_COLORS, SHLVL, ORYX_ENV_TYPE, PIPX_BIN_DIR, DOTNET_RUNNING_IN_CONTAINER, BROWSER, LESSCLOSE, MANPATH, GITHUB_SERVER_URL, JAVA_ROOT, CLOUDENV_ENVIRONMENT_ID, JAVA_HOME, GIT_EDITOR, FLUTTER_ROOT, ORYX_SDK_STORAGE_BASE_URL, TERM, FEATURE_SPARK_POST_COMMIT_CREATE_ITERATION, LANG, GRADLE_HOME, VSCODE_GIT_ASKPASS_MAIN, INTERNAL_VSCS_TARGET_URL, NVM_INC, VSCODE_IPC_HOOK_CLI, GITHUB_REPOSITORY, CONDA_DIR, VSCODE_GIT_ASKPASS_EXTRA_ARGS, SDKMAN_CANDIDATES_DIR, NUGET_XMLDOC_MODE, RUBY_HOME, NODE_ROOT, NVM_DIR, ENABLE_DYNAMIC_INSTALL, TERM_PROGRAM, SHELL_LOGGED_IN, RBENV_ROOT, PYTHONIOENCODING, PYTHON_PATH, DOTNET_SKIP_FIRST_TIME_EXPERIENCE, PHP_ROOT, SDKMAN_PLATFORM, RUBY_ROOT, USER, GOROOT, ORYX_DIR, JUPYTERLAB_PATH, FLUTTER_ALREADY_LOCKED, HOSTNAME, NVM_BIN, CODESPACE_NAME, HOME, NPM_GLOBAL, DYNAMIC_INSTALL_ROOT_DIR]
+2026-12-29T09:09:13.538+0000 [DEBUG] [org.gradle.launcher.daemon.server.exec.LogToClient] About to start relaying all logs to the client via the connection.
+2026-12-29T09:09:13.538+0000 [INFO] [org.gradle.launcher.daemon.server.exec.LogToClient] The client will now receive all logging from the daemon (pid: 292465). The daemon log file: /home/codespace/.gradle/daemon/8.3/daemon-292465.out.log
+2026-12-29T09:09:13.541+0000 [DEBUG] [org.gradle.launcher.daemon.server.exec.RequestStopIfSingleUsedDaemon] Requesting daemon stop after processing Build{id=99194432-4600-4089-a94c-f76671aa6c6a, currentDir=/workspaces/mon-budget/noor_studio/android}
+2026-12-29T09:09:13.542+0000 [LIFECYCLE] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] Daemon will be stopped at the end of the build 
+2026-12-29T09:09:13.542+0000 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] Stop as soon as idle requested. The daemon is busy: true
+2026-12-29T09:09:13.542+0000 [DEBUG] [org.gradle.launcher.daemon.server.DaemonStateCoordinator] daemon stop has been requested. Sleeping until state changes.
+2026-12-29T09:09:13.543+0000 [DEBUG] [org.gradle.launcher.daemon.server.exec.ExecuteBuild] The daemon has started executing the build.
+2026-12-29T09:09:13.543+0000 [DEBUG] [org.gradle.launcher.daemon.server.exec.ExecuteBuild] Executing build with daemon context: DefaultDaemonContext[uid=e0475e98-2ea8-46e9-b124-86168eb6de0a,javaHome=/usr/lib/jvm/java-17-openjdk-amd64,daemonRegistryDir=/home/codespace/.gradle/daemon,pid=292465,idleTimeout=120000,priority=NORMAL,applyInstrumentationAgent=true,daemonOpts=-XX:MaxMetaspaceSize=384m,-XX:+UseSerialGC,--add-opens=java.base/java.util=ALL-UNNAMED,--add-opens=java.base/java.lang=ALL-UNNAMED,--add-opens=java.base/java.lang.invoke=ALL-UNNAMED,--add-opens=java.prefs/java.util.prefs=ALL-UNNAMED,--add-opens=java.base/java.nio.charset=ALL-UNNAMED,--add-opens=java.base/java.net=ALL-UNNAMED,--add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED,-Xmx1280m,-Dfile.encoding=UTF-8,-Duser.country,-Duser.language=en,-Duser.variant]
+Daemon vm is shutting down... The daemon has exited normally or was terminated in response to a user interrupt.
+----- End of the daemon log -----
+
+
+FAILURE: Build failed with an exception.
+
+* What went wrong:
+Gradle build daemon disappeared unexpectedly (it may have been killed or may have crashed)
+
+* Try:
+> Run with --stacktrace option to get the stack trace.
+> Run with --info or --debug option to get more log output.
+> Run with --scan to get full insights.
+> Get more help at https://help.gradle.org.
+Running Gradle task 'assembleRelease'...                           63.0s
+Gradle task assembleRelease failed with exit code 1
