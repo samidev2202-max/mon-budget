@@ -65,7 +65,7 @@ class _WallpapersTabState extends State<WallpapersTab> {
       final directory = await getTemporaryDirectory();
       final file = await File('${directory.path}/noor_wallpaper_$index.jpg').create();
       await file.writeAsBytes(response.bodyBytes);
-      await Share.shareXFiles([XFile(file.path)], text: 'خلفية إسلامية من تطبيق نور ستوديو ✨');
+      await Share.shareXFiles([XFile(file.path)], text: 'خلفية إسلامية من تطبيق نور وذكر ✨');
     } catch (_) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تأكد من اتصالك بالإنترنت')));
     } finally {

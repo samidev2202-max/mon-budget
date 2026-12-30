@@ -177,15 +177,15 @@
     },
     {
       "name": "geolocator",
-      "rootUri": "file:///home/codespace/.pub-cache/hosted/pub.dev/geolocator-11.0.0",
+      "rootUri": "file:///home/codespace/.pub-cache/hosted/pub.dev/geolocator-10.1.0",
       "packageUri": "lib/",
       "languageVersion": "2.15"
     },
     {
       "name": "geolocator_android",
-      "rootUri": "file:///home/codespace/.pub-cache/hosted/pub.dev/geolocator_android-4.6.2",
+      "rootUri": "file:///home/codespace/.pub-cache/hosted/pub.dev/geolocator_android-4.5.5",
       "packageUri": "lib/",
-      "languageVersion": "3.5"
+      "languageVersion": "2.15"
     },
     {
       "name": "geolocator_apple",
@@ -201,7 +201,7 @@
     },
     {
       "name": "geolocator_web",
-      "rootUri": "file:///home/codespace/.pub-cache/hosted/pub.dev/geolocator_web-3.0.0",
+      "rootUri": "file:///home/codespace/.pub-cache/hosted/pub.dev/geolocator_web-2.2.1",
       "packageUri": "lib/",
       "languageVersion": "2.15"
     },
@@ -674,7 +674,7 @@
       "languageVersion": "3.2"
     }
   ],
-  "generated": "2026-12-29T23:37:23.508797Z",
+  "generated": "2026-12-29T23:44:54.595080Z",
   "generator": "pub",
   "generatorVersion": "3.5.4",
   "flutterRoot": "file:///workspaces/mon-budget/flutter",

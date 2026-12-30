@@ -33,7 +33,8 @@ android/app/src/main/res/mipmap-xhdpi
 android/app/src/main/res/mipmap-xhdpi/ic_launcher.png
 android/app/src/main/res/drawable-xhdpi
 android/app/src/main/res/drawable-xhdpi/ic_launcher_foreground.png
-android/app/src/main/res/values
+android/app/src/main/res/valuclear
+
 android/app/src/main/res/values/styles.xml
 android/app/src/main/res/values/colors.xml
 android/app/src/main/res/drawable-hdpi

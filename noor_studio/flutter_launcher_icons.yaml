@@ -2,5 +2,5 @@ flutter_launcher_icons:
   android: true
   ios: false
   image_path: "assets/noor_logo.png"
-  adaptive_icon_background: "#0B3B2D"
+  adaptive_icon_background: "#0A192F"
   adaptive_icon_foreground: "assets/noor_logo.png"

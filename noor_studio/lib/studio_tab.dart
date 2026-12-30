@@ -110,7 +110,7 @@ class _CardStudioTabState extends State<CardStudioTab> {
       final directory = await getTemporaryDirectory();
       final imagePath = await File('${directory.path}/noor_card.png').create();
       await imagePath.writeAsBytes(imageBytes);
-      await Share.shareXFiles([XFile(imagePath.path)], text: 'صُممت عبر تطبيق نور ستوديو ✨');
+      await Share.shareXFiles([XFile(imagePath.path)], text: 'صُممت عبر تطبيق نور وذكر ✨');
     }
   }
   @override
@@ -210,7 +210,7 @@ class _CardStudioTabState extends State<CardStudioTab> {
                         ),
                       ),
                       if (!_removeWatermark)
-                        Positioned(bottom: 10, left: 16, child: Text('نور ستوديو', style: GoogleFonts.cairo(color: Colors.white.withOpacity(0.6), fontSize: 10))),
+                        Positioned(bottom: 10, left: 16, child: Text('نور وذكر', style: GoogleFonts.cairo(color: Colors.white.withOpacity(0.6), fontSize: 10))),
                     ],
                   ),
                 ),
