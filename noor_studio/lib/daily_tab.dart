@@ -119,6 +119,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
         _updateCalculations();
       });
     }
+    _detectGpsLocation();
     await _schedulePrayerNotifications();
   }
 
