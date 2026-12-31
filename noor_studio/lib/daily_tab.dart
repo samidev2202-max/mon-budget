@@ -1,3 +1,4 @@
+import 'package:flutter_compass/flutter_compass.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:hijri/hijri_calendar.dart';
 import 'dart:async';
@@ -381,7 +382,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
         title: Text('اتجاه القبلة ($_cityName)', textAlign: TextAlign.center, style: GoogleFonts.cairo(color: AppColors.lightGold, fontWeight: FontWeight.bold, fontSize: 18)),
         content: SizedBox(
           height: 310,
-          child: StreamBuilder<MagnetometerEvent>(
+          child: StreamBuilder<CompassEvent>(
             stream: magnetometerEventStream(samplingPeriod: const Duration(milliseconds: 80)),
             builder: (context, snapshot) {
               final qiblaDeg = _toWesternDigits(_qiblaDirection.toStringAsFixed(0));
@@ -397,8 +398,11 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
                   ),
                 );
               }
-              final event = snapshot.data!;
-              double rawHeading = ((math.atan2(-event.x, event.y) * (180 / math.pi)) + 180) % 360;
+              final rawVal = snapshot.data?.heading;
+              if (rawVal == null) {
+                return Center(child: Text("مستشعر البوصلة غير مدعوم على هذا الجهاز", style: GoogleFonts.cairo(color: Colors.white)));
+              }
+              double rawHeading = (rawVal + 360) % 360;
               if (smoothHeading == null) {
                 smoothHeading = rawHeading;
               } else {
@@ -408,7 +412,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
 
               double normalizedHeading = smoothHeading!;
               double diff = (_qiblaDirection - normalizedHeading + 540) % 360 - 180;
-              bool isAligned = diff.abs() < 8.0;
+              bool isAligned = diff.abs() < 3.0;
               double dialRotation = -normalizedHeading * (math.pi / 180);
               double qiblaAngleOnDial = _qiblaDirection * (math.pi / 180);
 
@@ -463,7 +467,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
     if (hours <= 0) return;
     final all = ["سبحان الله وبحمده ، سبحان الله العظيم", "اللهم صل وسلم على نبينا محمد", "أستغفر الله العظيم وأتوب إليه", "لا إله إلا الله وحده لا شريك له ، له الملك وله الحمد وهو على كل شيء قدير", "ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار", "يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله"];
     final rnd = math.Random();
-    const det = NotificationDetails(android: AndroidNotificationDetails("doaa_channel", "أذكار وأدعية", importance: Importance.high, priority: Priority.high));
+    const det = NotificationDetails(android: AndroidNotificationDetails("doaa_channel", "أذكار وأدعية", importance: Importance.max, priority: Priority.max, styleInformation: BigTextStyleInformation("")));
     final now = tz.TZDateTime.now(tz.local);
     for (int i = 1; i <= 10; i++) {
       await _notificationsPlugin.zonedSchedule(200 + i, null, all[rnd.nextInt(all.length)], now.add(Duration(hours: hours * i)), det, androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle);
@@ -474,8 +478,8 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
     showModalBottomSheet(context: context, backgroundColor: AppColors.bgCream, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))), builder: (ctx) => StatefulBuilder(builder: (ctx, setM) => SingleChildScrollView(padding: const EdgeInsets.all(20), child: Column(mainAxisSize: MainAxisSize.min, children: [
       Text("تكرار رسائل الأدعية والأذكار", style: GoogleFonts.cairo(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primaryDark)),
       ...[{"h": 1, "t": "كل ساعة (1h)"}, {"h": 2, "t": "كل ساعتين (2h)"}, {"h": 3, "t": "كل 3 ساعات (3h)"}, {"h": 6, "t": "كل 6 ساعات (6h)"}, {"h": 0, "t": "إيقاف الرسائل"}].map((it) => RadioListTile<int>(value: it["h"] as int, groupValue: _doaaIntervalHours, activeColor: AppColors.primaryEmerald, title: Text(it["t"] as String, style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.w600)), onChanged: (v) async { final val = v ?? 0; setM(() => _doaaIntervalHours = val); setState(() => _doaaIntervalHours = val); final prefs = await SharedPreferences.getInstance(); await prefs.setInt("doaa_interval_hours", val); await _scheduleDoaaNotifications(val); if (mounted) Navigator.pop(ctx); })),
-      ListTile(leading: const Icon(Icons.send_rounded, color: AppColors.primaryEmerald), title: Text("تجربة رسالة الآن 📩", style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold)), onTap: () async { Navigator.pop(ctx); final all = ["سبحان الله وبحمده ، سبحان الله العظيم", "اللهم صل وسلم على نبينا محمد", "أستغفر الله العظيم وأتوب إليه", "لا إله إلا الله وحده لا شريك له ، له الملك وله الحمد وهو على كل شيء قدير", "ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار", "يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله"]; await _notificationsPlugin.show(99, null, all[math.Random().nextInt(all.length)], const NotificationDetails(android: AndroidNotificationDetails("doaa_channel", "أذكار وأدعية", importance: Importance.high, priority: Priority.high))); }),
-      ListTile(leading: const Icon(Icons.timer_rounded, color: AppColors.accentGold), title: Text("تجربة بعد 10 ثواني ⏱️", style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold)), onTap: () async { Navigator.pop(ctx); final all = ["سبحان الله وبحمده ، سبحان الله العظيم", "اللهم صل وسلم على نبينا محمد", "أستغفر الله العظيم وأتوب إليه", "لا إله إلا الله وحده لا شريك له ، له الملك وله الحمد وهو على كل شيء قدير", "ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار", "يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله"]; await _notificationsPlugin.zonedSchedule(98, null, all[math.Random().nextInt(all.length)], tz.TZDateTime.now(tz.local).add(const Duration(seconds: 10)), const NotificationDetails(android: AndroidNotificationDetails("doaa_channel", "أذكار وأدعية", importance: Importance.high, priority: Priority.high)), androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle); }),
+      ListTile(leading: const Icon(Icons.send_rounded, color: AppColors.primaryEmerald), title: Text("تجربة رسالة الآن 📩", style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold)), onTap: () async { Navigator.pop(ctx); final all = ["سبحان الله وبحمده ، سبحان الله العظيم", "اللهم صل وسلم على نبينا محمد", "أستغفر الله العظيم وأتوب إليه", "لا إله إلا الله وحده لا شريك له ، له الملك وله الحمد وهو على كل شيء قدير", "ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار", "يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله"]; await _notificationsPlugin.show(99, null, all[math.Random().nextInt(all.length)], const NotificationDetails(android: AndroidNotificationDetails("doaa_channel", "أذكار وأدعية", importance: Importance.max, priority: Priority.max, styleInformation: BigTextStyleInformation("")))); }),
+      ListTile(leading: const Icon(Icons.timer_rounded, color: AppColors.accentGold), title: Text("تجربة بعد 10 ثواني ⏱️", style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold)), onTap: () async { Navigator.pop(ctx); final all = ["سبحان الله وبحمده ، سبحان الله العظيم", "اللهم صل وسلم على نبينا محمد", "أستغفر الله العظيم وأتوب إليه", "لا إله إلا الله وحده لا شريك له ، له الملك وله الحمد وهو على كل شيء قدير", "ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار", "يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله"]; await _notificationsPlugin.zonedSchedule(98, null, all[math.Random().nextInt(all.length)], tz.TZDateTime.now(tz.local).add(const Duration(seconds: 10)), const NotificationDetails(android: AndroidNotificationDetails("doaa_channel", "أذكار وأدعية", importance: Importance.max, priority: Priority.max, styleInformation: BigTextStyleInformation(""))), androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle); }),
     ]))));
   }
 
