@@ -1,12 +1,13 @@
 #!/bin/sh
 # This is a generated file; do not edit or check into version control.
-export "FLUTTER_ROOT=/workspaces/mon-budget/flutter"
-export "FLUTTER_APPLICATION_PATH=/workspaces/mon-budget/noor_studio"
+export "FLUTTER_ROOT=/google/flutter"
+export "FLUTTER_APPLICATION_PATH=/home/samidev2202/mon-budget/noor_studio"
+export "FLUTTER_FRAMEWORK_SWIFT_PACKAGE_PATH=/home/samidev2202/mon-budget/noor_studio/ios/Flutter/ephemeral/Packages/.packages/FlutterFramework"
 export "COCOAPODS_PARALLEL_CODE_SIGN=true"
 export "FLUTTER_TARGET=lib/main.dart"
 export "FLUTTER_BUILD_DIR=build"
 export "FLUTTER_BUILD_NAME=1.0.0"
-export "FLUTTER_BUILD_NUMBER=1"
+export "FLUTTER_BUILD_NUMBER=2"
 export "DART_OBFUSCATION=false"
 export "TRACK_WIDGET_CREATION=true"
 export "TREE_SHAKE_ICONS=false"
