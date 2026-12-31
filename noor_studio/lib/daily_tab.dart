@@ -468,7 +468,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
                 title: Text("تجربة إرسال رسالة دعاء الآن 📩", style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold)),
                 onTap: () async {
                   Navigator.pop(ctx);
-                  final sample = doaaCategories.first.items.first;
+                  const sample = "سبحان الله وبحمده ، سبحان الله العظيم";
                   await _notificationsPlugin.show(
                     99,
                     "نور وذكر • دعاء",
