@@ -462,15 +462,40 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
     );
   }
 
+  NotificationDetails _buildDoaaNotifDetails(String text) {
+    return NotificationDetails(
+      android: AndroidNotificationDetails(
+        "doaa_channel",
+        "أذكار وأدعية",
+        importance: Importance.max,
+        priority: Priority.max,
+        styleInformation: BigTextStyleInformation(
+          "<b>$text</b>",
+          htmlFormatBigText: true,
+        ),
+      ),
+    );
+  }
+
   Future<void> _scheduleDoaaNotifications(int hours) async {
     for (int id = 200; id < 212; id++) { await _notificationsPlugin.cancel(id); }
     if (hours <= 0) return;
-    final all = ["سبحان الله وبحمده ، سبحان الله العظيم", "اللهم صل وسلم على نبينا محمد", "أستغفر الله العظيم وأتوب إليه", "لا إله إلا الله وحده لا شريك له ، له الملك وله الحمد وهو على كل شيء قدير", "ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار", "يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله"];
+    final all = [
+  "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
+  "اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ ﷺ",
+  "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ",
+  "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+  "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+  "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+  "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
+  "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ"
+];
     final rnd = math.Random();
-    const det = NotificationDetails(android: AndroidNotificationDetails("doaa_channel", "أذكار وأدعية", importance: Importance.max, priority: Priority.max, styleInformation: BigTextStyleInformation("")));
+    final det = _buildDoaaNotifDetails(msg);
     final now = tz.TZDateTime.now(tz.local);
     for (int i = 1; i <= 10; i++) {
-      await _notificationsPlugin.zonedSchedule(200 + i, null, all[rnd.nextInt(all.length)], now.add(Duration(hours: hours * i)), det, androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle);
+      final msg = all[rnd.nextInt(all.length)];
+      await _notificationsPlugin.zonedSchedule(200 + i, null, msg, now.add(Duration(hours: hours * i)), det, androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle);
     }
   }
 
@@ -478,8 +503,26 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
     showModalBottomSheet(context: context, backgroundColor: AppColors.bgCream, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))), builder: (ctx) => StatefulBuilder(builder: (ctx, setM) => SingleChildScrollView(padding: const EdgeInsets.all(20), child: Column(mainAxisSize: MainAxisSize.min, children: [
       Text("تكرار رسائل الأدعية والأذكار", style: GoogleFonts.cairo(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primaryDark)),
       ...[{"h": 1, "t": "كل ساعة (1h)"}, {"h": 2, "t": "كل ساعتين (2h)"}, {"h": 3, "t": "كل 3 ساعات (3h)"}, {"h": 6, "t": "كل 6 ساعات (6h)"}, {"h": 0, "t": "إيقاف الرسائل"}].map((it) => RadioListTile<int>(value: it["h"] as int, groupValue: _doaaIntervalHours, activeColor: AppColors.primaryEmerald, title: Text(it["t"] as String, style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.w600)), onChanged: (v) async { final val = v ?? 0; setM(() => _doaaIntervalHours = val); setState(() => _doaaIntervalHours = val); final prefs = await SharedPreferences.getInstance(); await prefs.setInt("doaa_interval_hours", val); await _scheduleDoaaNotifications(val); if (mounted) Navigator.pop(ctx); })),
-      ListTile(leading: const Icon(Icons.send_rounded, color: AppColors.primaryEmerald), title: Text("تجربة رسالة الآن 📩", style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold)), onTap: () async { Navigator.pop(ctx); final all = ["سبحان الله وبحمده ، سبحان الله العظيم", "اللهم صل وسلم على نبينا محمد", "أستغفر الله العظيم وأتوب إليه", "لا إله إلا الله وحده لا شريك له ، له الملك وله الحمد وهو على كل شيء قدير", "ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار", "يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله"]; await _notificationsPlugin.show(99, null, all[math.Random().nextInt(all.length)], const NotificationDetails(android: AndroidNotificationDetails("doaa_channel", "أذكار وأدعية", importance: Importance.max, priority: Priority.max, styleInformation: BigTextStyleInformation("")))); }),
-      ListTile(leading: const Icon(Icons.timer_rounded, color: AppColors.accentGold), title: Text("تجربة بعد 10 ثواني ⏱️", style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold)), onTap: () async { Navigator.pop(ctx); final all = ["سبحان الله وبحمده ، سبحان الله العظيم", "اللهم صل وسلم على نبينا محمد", "أستغفر الله العظيم وأتوب إليه", "لا إله إلا الله وحده لا شريك له ، له الملك وله الحمد وهو على كل شيء قدير", "ربنا آتنا في الدنيا حسنة وفي الآخرة حسنة وقنا عذاب النار", "يا حي يا قيوم برحمتك أستغيث أصلح لي شأني كله"]; await _notificationsPlugin.zonedSchedule(98, null, all[math.Random().nextInt(all.length)], tz.TZDateTime.now(tz.local).add(const Duration(seconds: 10)), const NotificationDetails(android: AndroidNotificationDetails("doaa_channel", "أذكار وأدعية", importance: Importance.max, priority: Priority.max, styleInformation: BigTextStyleInformation(""))), androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle); }),
+      ListTile(leading: const Icon(Icons.send_rounded, color: AppColors.primaryEmerald), title: Text("تجربة رسالة الآن 📩", style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold)), onTap: () async { Navigator.pop(ctx); final all = [
+  "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
+  "اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ ﷺ",
+  "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ",
+  "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+  "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+  "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+  "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
+  "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ"
+]; await _notificationsPlugin.show(99, null, all[math.Random().nextInt(all.length)], const NotificationDetails(android: AndroidNotificationDetails("doaa_channel", "أذكار وأدعية", importance: Importance.max, priority: Priority.max, styleInformation: BigTextStyleInformation("")))); }),
+      ListTile(leading: const Icon(Icons.timer_rounded, color: AppColors.accentGold), title: Text("تجربة بعد 10 ثواني ⏱️", style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold)), onTap: () async { Navigator.pop(ctx); final all = [
+  "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
+  "اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ ﷺ",
+  "أَسْتَغْفِرُ اللَّهَ الْعَظِيمَ الَّذِي لَا إِلَهَ إِلَّا هُوَ الْحَيُّ الْقَيُّومُ وَأَتُوبُ إِلَيْهِ",
+  "لَا إِلَهَ إِلَّا اللَّهُ وَحْدَهُ لَا شَرِيكَ لَهُ ، لَهُ الْمُلْكُ وَلَهُ الْحَمْدُ وَهُوَ عَلَى كُلِّ شَيْءٍ قَدِيرٌ",
+  "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ",
+  "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
+  "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
+  "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ"
+]; await _notificationsPlugin.zonedSchedule(98, null, all[math.Random().nextInt(all.length)], tz.TZDateTime.now(tz.local).add(const Duration(seconds: 10)), const NotificationDetails(android: AndroidNotificationDetails("doaa_channel", "أذكار وأدعية", importance: Importance.max, priority: Priority.max, styleInformation: BigTextStyleInformation(""))), androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle); }),
     ]))));
   }
 
