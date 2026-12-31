@@ -491,11 +491,10 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
   "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ"
 ];
     final rnd = math.Random();
-    final det = _buildDoaaNotifDetails(msg);
     final now = tz.TZDateTime.now(tz.local);
     for (int i = 1; i <= 10; i++) {
       final msg = all[rnd.nextInt(all.length)];
-      await _notificationsPlugin.zonedSchedule(200 + i, null, msg, now.add(Duration(hours: hours * i)), det, androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle);
+      await _notificationsPlugin.zonedSchedule(200 + i, null, msg, now.add(Duration(hours: hours * i)), _buildDoaaNotifDetails(msg), androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle);
     }
   }
 
