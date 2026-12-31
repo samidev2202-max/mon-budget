@@ -62,6 +62,32 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
     return input;
   }
 
+  Future<void> _detectGpsLocation({bool showFeedback = false}) async {
+    try {
+      var perm = await Geolocator.checkPermission();
+      if (perm == LocationPermission.denied) perm = await Geolocator.requestPermission();
+      if (perm == LocationPermission.denied || perm == LocationPermission.deniedForever) return;
+      final pos = await Geolocator.getCurrentPosition(desiredAccuracy: LocationAccuracy.low);
+      String found = "${pos.latitude.toStringAsFixed(2)}, ${pos.longitude.toStringAsFixed(2)}";
+      try {
+        final uri = Uri.https("nominatim.openstreetmap.org", "/reverse", {"format": "json", "lat": "${pos.latitude}", "lon": "${pos.longitude}", "accept-language": "fr"});
+        final res = await http.get(uri, headers: {"User-Agent": "NoorWaDhikrApp/1.0"});
+        if (res.statusCode == 200) {
+          final addr = json.decode(res.body)["address"] ?? {};
+          found = addr["city"] ?? addr["town"] ?? addr["village"] ?? addr["municipality"] ?? found;
+        }
+      } catch (_) {}
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setString("saved_city_name", found);
+      await prefs.setDouble("saved_city_lat", pos.latitude);
+      await prefs.setDouble("saved_city_lng", pos.longitude);
+      if (mounted) {
+        setState(() { _cityName = found; _lat = pos.latitude; _lng = pos.longitude; _updateCalculations(); });
+        if (showFeedback) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text("تم تحديد موقعك: $found", style: GoogleFonts.cairo())));
+      }
+    } catch (_) {}
+  }
+
   Future<void> _initStorageAndNotifications() async {
     tz.initializeTimeZones();
     const androidSettings = AndroidInitializationSettings('@mipmap/ic_launcher');
@@ -431,57 +457,25 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
     );
   }
 
+  Future<void> _scheduleDoaaNotifications(int hours) async {
+    for (int id = 200; id < 212; id++) { await _notificationsPlugin.cancel(id); }
+    if (hours <= 0) return;
+    final all = kDoaaCategories.expand((c) => c.items).toList();
+    final rnd = math.Random();
+    const det = NotificationDetails(android: AndroidNotificationDetails("doaa_channel", "أذكار وأدعية", importance: Importance.high, priority: Priority.high));
+    final now = tz.TZDateTime.now(tz.local);
+    for (int i = 1; i <= 10; i++) {
+      await _notificationsPlugin.zonedSchedule(200 + i, null, all[rnd.nextInt(all.length)], now.add(Duration(hours: hours * i)), det, androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle, uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime);
+    }
+  }
+
   void _showDoaaIntervalSheet() {
-    showModalBottomSheet(
-      context: context,
-      backgroundColor: AppColors.bgCream,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setModalState) => Padding(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Text("تكرار رسائل الأدعية والأذكار", style: GoogleFonts.cairo(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primaryDark)),
-              const SizedBox(height: 12),
-              ...[
-                {"h": 1, "t": "رسالة دعاء كل ساعة (1h)"},
-                {"h": 2, "t": "رسالة دعاء كل ساعتين (2h)"},
-                {"h": 3, "t": "رسالة دعاء كل 3 ساعات (3h)"},
-                {"h": 6, "t": "رسالة دعاء كل 6 ساعات (6h)"},
-                {"h": 0, "t": "إيقاف رسائل الأدعية"},
-              ].map((item) => RadioListTile<int>(
-                value: item["h"] as int,
-                groupValue: _doaaIntervalHours,
-                activeColor: AppColors.primaryEmerald,
-                title: Text(item["t"] as String, style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.w600)),
-                onChanged: (v) async {
-                  setModalState(() => _doaaIntervalHours = v ?? 0);
-                  setState(() => _doaaIntervalHours = v ?? 0);
-                  final prefs = await SharedPreferences.getInstance();
-                  await prefs.setInt("doaa_interval_hours", _doaaIntervalHours);
-                  if (mounted) Navigator.pop(ctx);
-                },
-              )),
-              ListTile(
-                leading: const Icon(Icons.send_rounded, color: AppColors.primaryEmerald),
-                title: Text("تجربة إرسال رسالة دعاء الآن 📩", style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold)),
-                onTap: () async {
-                  Navigator.pop(ctx);
-                  const sample = "سبحان الله وبحمده ، سبحان الله العظيم";
-                  await _notificationsPlugin.show(
-                    99,
-                    "نور وذكر • دعاء",
-                    sample,
-                    const NotificationDetails(android: AndroidNotificationDetails("doaa_channel", "أذكار وأدعية", importance: Importance.high, priority: Priority.high)),
-                  );
-                },
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
+    showModalBottomSheet(context: context, backgroundColor: AppColors.bgCream, shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))), builder: (ctx) => StatefulBuilder(builder: (ctx, setM) => SingleChildScrollView(padding: const EdgeInsets.all(20), child: Column(mainAxisSize: MainAxisSize.min, children: [
+      Text("تكرار رسائل الأدعية والأذكار", style: GoogleFonts.cairo(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primaryDark)),
+      ...[{"h": 1, "t": "كل ساعة (1h)"}, {"h": 2, "t": "كل ساعتين (2h)"}, {"h": 3, "t": "كل 3 ساعات (3h)"}, {"h": 6, "t": "كل 6 ساعات (6h)"}, {"h": 0, "t": "إيقاف الرسائل"}].map((it) => RadioListTile<int>(value: it["h"] as int, groupValue: _doaaIntervalHours, activeColor: AppColors.primaryEmerald, title: Text(it["t"] as String, style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.w600)), onChanged: (v) async { final val = v ?? 0; setM(() => _doaaIntervalHours = val); setState(() => _doaaIntervalHours = val); final prefs = await SharedPreferences.getInstance(); await prefs.setInt("doaa_interval_hours", val); await _scheduleDoaaNotifications(val); if (mounted) Navigator.pop(ctx); })),
+      ListTile(leading: const Icon(Icons.send_rounded, color: AppColors.primaryEmerald), title: Text("تجربة رسالة الآن 📩", style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold)), onTap: () async { Navigator.pop(ctx); final all = kDoaaCategories.expand((c) => c.items).toList(); await _notificationsPlugin.show(99, null, all[math.Random().nextInt(all.length)], const NotificationDetails(android: AndroidNotificationDetails("doaa_channel", "أذكار وأدعية", importance: Importance.high, priority: Priority.high))); }),
+      ListTile(leading: const Icon(Icons.timer_rounded, color: AppColors.accentGold), title: Text("تجربة بعد 10 ثواني ⏱️", style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold)), onTap: () async { Navigator.pop(ctx); final all = kDoaaCategories.expand((c) => c.items).toList(); await _notificationsPlugin.zonedSchedule(98, null, all[math.Random().nextInt(all.length)], tz.TZDateTime.now(tz.local).add(const Duration(seconds: 10)), const NotificationDetails(android: AndroidNotificationDetails("doaa_channel", "أذكار وأدعية", importance: Importance.high, priority: Priority.high)), androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle, uiLocalNotificationDateInterpretation: UILocalNotificationDateInterpretation.absoluteTime); }),
+    ]))));
   }
 
   @override
@@ -527,12 +521,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
                             tooltip: 'تنبيهات الصلاة',
                             icon: Icon(_notificationsEnabled ? Icons.notifications_active : Icons.notifications_off, color: _notificationsEnabled ? AppColors.accentGold : Colors.white54, size: 22),
                           ),
-                          ElevatedButton.icon(
-                            onPressed: _showQiblaDialog,
-                            icon: const Icon(Icons.explore, size: 16, color: AppColors.primaryDark),
-                            label: Text('القبلة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: AppColors.primaryDark, fontSize: 12)),
-                            style: ElevatedButton.styleFrom(backgroundColor: AppColors.accentGold, padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20))),
-                          ),
+      
                         ],
                       ),
                     ],
