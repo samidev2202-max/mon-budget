@@ -528,7 +528,9 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
                     ],
                   ),
                   const SizedBox(height: 10),
-                  Container(
+                  InkWell(onTap: _showQiblaDialog, borderRadius: BorderRadius.circular(14), child: Container(padding: const EdgeInsets.symmetric(vertical: 8, horizontal: 14), decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFFE5C158), Color(0xFFC59B27)]), borderRadius: BorderRadius.circular(14)), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [const Icon(Icons.explore, color: AppColors.primaryDark, size: 20), const SizedBox(width: 8), Text("اتجاه القبلة (${_toWesternDigits(_qiblaDirection.toStringAsFixed(0))}°)", style: GoogleFonts.cairo(color: AppColors.primaryDark, fontWeight: FontWeight.bold, fontSize: 14))]))),
+                const SizedBox(height: 10),
+                Container(
                     padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
                     decoration: BoxDecoration(color: Colors.white.withOpacity(0.1), borderRadius: BorderRadius.circular(16), border: Border.all(color: AppColors.accentGold.withOpacity(0.4))),
                     child: Row(
