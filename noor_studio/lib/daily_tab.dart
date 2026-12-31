@@ -383,7 +383,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
         content: SizedBox(
           height: 310,
           child: StreamBuilder<CompassEvent>(
-            stream: FlutterCompass.events),
+            stream: FlutterCompass.events,
             builder: (context, snapshot) {
               final qiblaDeg = _toWesternDigits(_qiblaDirection.toStringAsFixed(0));
               if (!snapshot.hasData) {
