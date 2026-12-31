@@ -34,6 +34,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
   int _selectedCategoryIndex = 0;
   int _tasbihCount = 0;
   bool _notificationsEnabled = true;
+  int _doaaIntervalHours = 1;
   Map<String, bool> _donePrayers = {'fajr': false, 'dhuhr': false, 'asr': false, 'maghrib': false, 'isha': false};
 
   late PrayerTimes _prayerTimes;
@@ -430,6 +431,59 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
     );
   }
 
+  void _showDoaaIntervalSheet() {
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: AppColors.bgCream,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setModalState) => Padding(
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Text("تكرار رسائل الأدعية والأذكار", style: GoogleFonts.cairo(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.primaryDark)),
+              const SizedBox(height: 12),
+              ...[
+                {"h": 1, "t": "رسالة دعاء كل ساعة (1h)"},
+                {"h": 2, "t": "رسالة دعاء كل ساعتين (2h)"},
+                {"h": 3, "t": "رسالة دعاء كل 3 ساعات (3h)"},
+                {"h": 6, "t": "رسالة دعاء كل 6 ساعات (6h)"},
+                {"h": 0, "t": "إيقاف رسائل الأدعية"},
+              ].map((item) => RadioListTile<int>(
+                value: item["h"] as int,
+                groupValue: _doaaIntervalHours,
+                activeColor: AppColors.primaryEmerald,
+                title: Text(item["t"] as String, style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.w600)),
+                onChanged: (v) async {
+                  setModalState(() => _doaaIntervalHours = v ?? 0);
+                  setState(() => _doaaIntervalHours = v ?? 0);
+                  final prefs = await SharedPreferences.getInstance();
+                  await prefs.setInt("doaa_interval_hours", _doaaIntervalHours);
+                  if (mounted) Navigator.pop(ctx);
+                },
+              )),
+              ListTile(
+                leading: const Icon(Icons.send_rounded, color: AppColors.primaryEmerald),
+                title: Text("تجربة إرسال رسالة دعاء الآن 📩", style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold)),
+                onTap: () async {
+                  Navigator.pop(ctx);
+                  final sample = kDoaaCategories.first.items.first;
+                  await _notificationsPlugin.show(
+                    99,
+                    "نور وذكر • دعاء",
+                    sample,
+                    const NotificationDetails(android: AndroidNotificationDetails("doaa_channel", "أذكار وأدعية", importance: Importance.high, priority: Priority.high)),
+                  );
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final currentCategory = kDuaaCategories[_selectedCategoryIndex];
@@ -464,6 +518,11 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
                       Row(
                         children: [
                           IconButton(
+                      onPressed: _showDoaaIntervalSheet,
+                      tooltip: "تكرار رسائل الأدعية",
+                      icon: const Icon(Icons.mark_chat_unread_rounded, color: AppColors.accentGold, size: 22),
+                    ),
+                    IconButton(
                             onPressed: _toggleNotifications,
                             tooltip: 'تنبيهات الصلاة',
                             icon: Icon(_notificationsEnabled ? Icons.notifications_active : Icons.notifications_off, color: _notificationsEnabled ? AppColors.accentGold : Colors.white54, size: 22),
@@ -526,7 +585,6 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
           padding: const EdgeInsets.all(16),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
-              _buildPrayerTrackerCard(),
               const SizedBox(height: 14),
               _buildTasbihCard(),
               const SizedBox(height: 20),
