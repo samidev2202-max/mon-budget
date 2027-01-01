@@ -18,9 +18,8 @@ class QuranTab extends StatefulWidget {
 class _QuranTabState extends State<QuranTab> {
   List<dynamic> _surahs = [];
   bool _isLoading = true;
-  int? _savedSurahNum;
+  int? _savedPage;
   String? _savedSurahName;
-  int _savedPageIndex = 0;
 
   @override
   void initState() {
@@ -33,9 +32,8 @@ class _QuranTabState extends State<QuranTab> {
     final prefs = await SharedPreferences.getInstance();
     if (mounted) {
       setState(() {
-        _savedSurahNum = prefs.getInt('quran_bookmark_surah');
-        _savedSurahName = prefs.getString('quran_bookmark_name');
-        _savedPageIndex = prefs.getInt('quran_bookmark_page') ?? 0;
+        _savedPage = prefs.getInt('mushaf_bookmark_page');
+        _savedSurahName = prefs.getString('mushaf_bookmark_surah');
       });
     }
   }
@@ -50,15 +48,14 @@ class _QuranTabState extends State<QuranTab> {
     }
   }
 
-  void _openSurah(dynamic s, {int initialPage = 0}) {
+  void _openMushaf({int? targetSurahNumber, int? targetPage}) {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => SurahReaderScreen(
-          surahNumber: s['number'],
-          surahName: s['name'],
-          ayahs: s['ayahs'],
-          initialPage: initialPage,
+        builder: (_) => MushafReaderScreen(
+          surahs: _surahs,
+          initialSurahNumber: targetSurahNumber,
+          initialPage: targetPage,
           onDesignCard: (text) {
             Navigator.pop(context);
             widget.onDesignCardFromVerse(text);
@@ -76,14 +73,11 @@ class _QuranTabState extends State<QuranTab> {
           ? const Center(child: CircularProgressIndicator(color: AppColors.primaryEmerald))
           : Column(
               children: [
-                if (_savedSurahNum != null && _savedSurahName != null)
+                if (_savedPage != null && _savedSurahName != null)
                   Padding(
                     padding: const EdgeInsets.fromLTRB(12, 12, 12, 4),
                     child: InkWell(
-                      onTap: () {
-                        final target = _surahs.firstWhere((e) => e['number'] == _savedSurahNum, orElse: () => null);
-                        if (target != null) _openSurah(target, initialPage: _savedPageIndex);
-                      },
+                      onTap: () => _openMushaf(targetPage: _savedPage),
                       borderRadius: BorderRadius.circular(16),
                       child: Container(
                         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -103,7 +97,7 @@ class _QuranTabState extends State<QuranTab> {
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text('متابعة القراءة من حيث توقفت', style: GoogleFonts.cairo(color: AppColors.lightGold, fontSize: 12, fontWeight: FontWeight.bold)),
-                                    Text('$_savedSurahName • صفحة ${_savedPageIndex + 1}', style: GoogleFonts.amiri(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                                    Text('$_savedSurahName • صفحة ${_savedPage! + 1}', style: GoogleFonts.amiri(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
                                   ],
                                 ),
                               ],
@@ -126,7 +120,7 @@ class _QuranTabState extends State<QuranTab> {
                         title: Text(s['name'], style: GoogleFonts.amiri(fontSize: 20, fontWeight: FontWeight.bold, color: AppColors.primaryDark)),
                         subtitle: Text('${s['revelationType'] == 'Meccan' ? 'مكية' : 'مدنية'} • ${s['numberOfAyahs']} آية', style: const TextStyle(fontSize: 12)),
                         trailing: const Icon(Icons.arrow_forward_ios, size: 16, color: AppColors.accentGold),
-                        onTap: () => _openSurah(s),
+                        onTap: () => _openMushaf(targetSurahNumber: s['number']),
                       );
                     },
                   ),
@@ -137,61 +131,100 @@ class _QuranTabState extends State<QuranTab> {
   }
 }
 
-class SurahReaderScreen extends StatefulWidget {
-  final int surahNumber;
-  final String surahName;
-  final List<dynamic> ayahs;
-  final int initialPage;
+class MushafReaderScreen extends StatefulWidget {
+  final List<dynamic> surahs;
+  final int? initialSurahNumber;
+  final int? initialPage;
   final Function(String) onDesignCard;
-  const SurahReaderScreen({super.key, required this.surahNumber, required this.surahName, required this.ayahs, this.initialPage = 0, required this.onDesignCard});
+  const MushafReaderScreen({super.key, required this.surahs, this.initialSurahNumber, this.initialPage, required this.onDesignCard});
 
   @override
-  State<SurahReaderScreen> createState() => _SurahReaderScreenState();
+  State<MushafReaderScreen> createState() => _MushafReaderScreenState();
 }
 
-class _SurahReaderScreenState extends State<SurahReaderScreen> {
+class _MushafReaderScreenState extends State<MushafReaderScreen> {
   final AudioPlayer _audioPlayer = AudioPlayer();
-  late PageController _pageController;
-  late List<List<dynamic>> _pages;
+  PageController? _pageController;
+  List<List<Map<String, dynamic>>> _pages = [];
+  Map<int, int> _surahStartPage = {};
   int _currentPage = 0;
   bool _isPlaying = false;
+  int? _playingSurahNum;
+  int _lastCapacity = 0;
 
-  @override
-  void initState() {
-    super.initState();
-    _pages = _paginateAyahs(widget.ayahs);
-    _currentPage = widget.initialPage.clamp(0, _pages.length - 1);
+  void _buildMushafPages(int maxCharsPerPage) {
+    if (_lastCapacity == maxCharsPerPage && _pages.isNotEmpty) return;
+    _lastCapacity = maxCharsPerPage;
+    final List<List<Map<String, dynamic>>> allPages = [];
+    final Map<int, int> startMap = {};
+    List<Map<String, dynamic>> current = [];
+    int used = 0;
+
+    for (final s in widget.surahs) {
+      final int sNum = s['number'];
+      final String sName = s['name'];
+      final List<dynamic> ayahs = s['ayahs'];
+
+      if (used + 160 > maxCharsPerPage && current.isNotEmpty) {
+        allPages.add(current);
+        current = [];
+        used = 0;
+      }
+      startMap[sNum] = allPages.length;
+      current.add({'type': 'header', 'surahNumber': sNum, 'surahName': sName});
+      used += 140;
+
+      for (final a in ayahs) {
+        final String txt = a['text'].toString();
+        final int aNum = a['numberInSurah'];
+        final int cost = txt.length + 7;
+        if (used + cost > maxCharsPerPage && current.isNotEmpty) {
+          allPages.add(current);
+          current = [];
+          used = 0;
+        }
+        current.add({'type': 'ayah', 'surahNumber': sNum, 'surahName': sName, 'text': txt, 'num': aNum});
+        used += cost;
+      }
+    }
+    if (current.isNotEmpty) allPages.add(current);
+
+    _pages = allPages;
+    _surahStartPage = startMap;
+
+    int target = 0;
+    if (widget.initialPage != null) {
+      target = widget.initialPage!.clamp(0, _pages.length - 1);
+    } else if (widget.initialSurahNumber != null) {
+      target = (_surahStartPage[widget.initialSurahNumber!] ?? 0).clamp(0, _pages.length - 1);
+    }
+    _currentPage = target;
+    _pageController?.dispose();
     _pageController = PageController(initialPage: _currentPage);
     _saveBookmark(_currentPage, showNotice: false);
   }
 
-  List<List<dynamic>> _paginateAyahs(List<dynamic> ayahs) {
-    final List<List<dynamic>> pages = [];
-    List<dynamic> current = [];
-    int charCount = 0;
-    for (final a in ayahs) {
-      final len = a['text'].toString().length + 8;
-      if (charCount + len > 520 && current.isNotEmpty) {
-        pages.add(current);
-        current = [];
-        charCount = 0;
-      }
-      current.add(a);
-      charCount += len;
-    }
-    if (current.isNotEmpty) pages.add(current);
-    return pages;
+  String _getSurahNameAtPage(int pageIdx) {
+    if (_pages.isEmpty) return '';
+    final items = _pages[pageIdx.clamp(0, _pages.length - 1)];
+    return items.first['surahName'] ?? '';
+  }
+
+  int _getSurahNumAtPage(int pageIdx) {
+    if (_pages.isEmpty) return 1;
+    final items = _pages[pageIdx.clamp(0, _pages.length - 1)];
+    return items.first['surahNumber'] ?? 1;
   }
 
   Future<void> _saveBookmark(int pageIndex, {bool showNotice = true}) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setInt('quran_bookmark_surah', widget.surahNumber);
-    await prefs.setString('quran_bookmark_name', widget.surahName);
-    await prefs.setInt('quran_bookmark_page', pageIndex);
+    final sName = _getSurahNameAtPage(pageIndex);
+    await prefs.setInt('mushaf_bookmark_page', pageIndex);
+    await prefs.setString('mushaf_bookmark_surah', sName);
     if (showNotice && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('تم حفظ علامة التوقف: ${widget.surahName} - صفحة ${pageIndex + 1}', style: GoogleFonts.cairo()),
+          content: Text('تم حفظ علامة التوقف: $sName - صفحة ${pageIndex + 1}', style: GoogleFonts.cairo()),
           backgroundColor: AppColors.primaryEmerald,
           duration: const Duration(seconds: 2),
         ),
@@ -202,22 +235,26 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
   @override
   void dispose() {
     _audioPlayer.dispose();
-    _pageController.dispose();
+    _pageController?.dispose();
     super.dispose();
   }
 
   Future<void> _toggleAudio() async {
-    if (_isPlaying) {
+    final currentSurah = _getSurahNumAtPage(_currentPage);
+    if (_isPlaying && _playingSurahNum == currentSurah) {
       await _audioPlayer.pause();
       setState(() => _isPlaying = false);
     } else {
-      final numStr = widget.surahNumber.toString().padLeft(3, '0');
+      final numStr = currentSurah.toString().padLeft(3, '0');
       final host = 'server8.mp3' + 'quran' + '.net';
       final url = 'https://' + host + '/afs/' + numStr + '.mp3';
       try {
         await _audioPlayer.setUrl(url);
         _audioPlayer.play();
-        setState(() => _isPlaying = true);
+        setState(() {
+          _isPlaying = true;
+          _playingSurahNum = currentSurah;
+        });
       } catch (_) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذر تشغيل التلاوة، تأكد من الاتصال بالإنترنت')));
@@ -228,111 +265,145 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: Text(widget.surahName, style: GoogleFonts.amiri(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white)),
-        backgroundColor: AppColors.primaryDark,
-        iconTheme: const IconThemeData(color: Colors.white),
-        actions: [
-          IconButton(
-            onPressed: () => _saveBookmark(_currentPage, showNotice: true),
-            icon: const Icon(Icons.bookmark_add_rounded, color: AppColors.accentGold, size: 28),
-            tooltip: 'حفظ علامة التوقف',
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        final double usableHeight = (constraints.maxHeight - 170).clamp(320, 900);
+        final double usableWidth = (constraints.maxWidth - 60).clamp(240, 600);
+        final int charsPerLine = (usableWidth / 12.2).floor();
+        final int linesPerPage = (usableHeight / 42.0).floor();
+        final int capacity = (charsPerLine * linesPerPage * 0.88).floor().clamp(450, 1400);
+
+        _buildMushafPages(capacity);
+        final activeSurahName = _getSurahNameAtPage(_currentPage);
+
+        return Scaffold(
+          appBar: AppBar(
+            title: Text(activeSurahName, style: GoogleFonts.amiri(fontSize: 23, fontWeight: FontWeight.bold, color: Colors.white)),
+            backgroundColor: AppColors.primaryDark,
+            iconTheme: const IconThemeData(color: Colors.white),
+            actions: [
+              IconButton(
+                onPressed: () => _saveBookmark(_currentPage, showNotice: true),
+                icon: const Icon(Icons.bookmark_add_rounded, color: AppColors.accentGold, size: 28),
+                tooltip: 'حفظ علامة التوقف',
+              ),
+              IconButton(
+                onPressed: _toggleAudio,
+                icon: Icon(_isPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill, color: AppColors.accentGold, size: 30),
+                tooltip: 'استماع للسورة',
+              ),
+            ],
           ),
-          IconButton(
-            onPressed: _toggleAudio,
-            icon: Icon(_isPlaying ? Icons.pause_circle_filled : Icons.play_circle_fill, color: AppColors.accentGold, size: 30),
-            tooltip: 'استماع للسورة',
-          ),
-        ],
-      ),
-      body: Column(
-        children: [
-          Expanded(
-            child: PageView.builder(
-              controller: _pageController,
-              itemCount: _pages.length,
-              onPageChanged: (idx) {
-                setState(() => _currentPage = idx);
-                _saveBookmark(idx, showNotice: false);
-              },
-              itemBuilder: (context, pageIdx) {
-                final pageAyahs = _pages[pageIdx];
-                return Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 14, 14, 8),
-                  child: Container(
-                    width: double.infinity,
-                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 18),
-                    decoration: BoxDecoration(
-                      color: Colors.white,
-                      borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: AppColors.accentGold.withOpacity(0.65), width: 1.8),
-                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 10, offset: const Offset(0, 4))],
-                    ),
-                    child: Column(
-                      children: [
-                        Row(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          children: [
-                            Text(widget.surahName, style: GoogleFonts.amiri(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.primaryEmerald)),
-                            Text('صفحة ${pageIdx + 1} من ${_pages.length}', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.accentGold)),
-                          ],
+          body: Column(
+            children: [
+              Expanded(
+                child: PageView.builder(
+                  controller: _pageController,
+                  itemCount: _pages.length,
+                  onPageChanged: (idx) {
+                    setState(() => _currentPage = idx);
+                    _saveBookmark(idx, showNotice: false);
+                  },
+                  itemBuilder: (context, pageIdx) {
+                    final items = _pages[pageIdx];
+                    return Padding(
+                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: Colors.white,
+                          borderRadius: BorderRadius.circular(18),
+                          border: Border.all(color: AppColors.accentGold.withOpacity(0.7), width: 1.8),
+                          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8, offset: const Offset(0, 3))],
                         ),
-                        const Divider(height: 18),
-                        Expanded(
-                          child: SingleChildScrollView(
-                            child: RichText(
-                              textAlign: TextAlign.justify,
-                              textDirection: TextDirection.rtl,
-                              text: TextSpan(
-                                children: pageAyahs.expand((ayah) {
-                                  final text = ayah['text'].toString();
-                                  final num = ayah['numberInSurah'];
-                                  return [
-                                    TextSpan(
-                                      text: "$text ",
-                                      style: GoogleFonts.amiri(fontSize: 23, height: 2.05, color: AppColors.textDark),
-                                      recognizer: TapGestureRecognizer()
-                                        ..onTap = () => widget.onDesignCard("$text ﴿$num﴾\n[${widget.surahName}]"),
-                                    ),
-                                    TextSpan(
-                                      text: " ﴿$num﴾ ",
-                                      style: GoogleFonts.amiri(fontSize: 19, height: 2.05, color: AppColors.accentGold, fontWeight: FontWeight.bold),
-                                    ),
-                                  ];
-                                }).toList(),
+                        child: Column(
+                          children: [
+                            Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Text(items.first['surahName'], style: GoogleFonts.amiri(fontSize: 15, fontWeight: FontWeight.bold, color: AppColors.primaryEmerald)),
+                                Text('صفحة ${pageIdx + 1} من ${_pages.length}', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.accentGold)),
+                              ],
+                            ),
+                            const Divider(height: 12),
+                            Expanded(
+                              child: RichText(
+                                textAlign: TextAlign.justify,
+                                textDirection: TextDirection.rtl,
+                                text: TextSpan(
+                                  children: items.expand<InlineSpan>((it) {
+                                    if (it['type'] == 'header') {
+                                      return [
+                                        WidgetSpan(
+                                          alignment: PlaceholderAlignment.middle,
+                                          child: Container(
+                                            width: double.infinity,
+                                            margin: const EdgeInsets.symmetric(vertical: 6),
+                                            padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 12),
+                                            decoration: BoxDecoration(
+                                              gradient: const LinearGradient(colors: [AppColors.primaryDark, AppColors.primaryEmerald]),
+                                              borderRadius: BorderRadius.circular(12),
+                                              border: Border.all(color: AppColors.accentGold, width: 1.2),
+                                            ),
+                                            child: Text(
+                                              it['surahName'],
+                                              textAlign: TextAlign.center,
+                                              style: GoogleFonts.amiri(fontSize: 19, fontWeight: FontWeight.bold, color: AppColors.lightGold),
+                                            ),
+                                          ),
+                                        ),
+                                      ];
+                                    }
+                                    final text = it['text'].toString();
+                                    final num = it['num'];
+                                    final sName = it['surahName'];
+                                    return [
+                                      TextSpan(
+                                        text: "$text ",
+                                        style: GoogleFonts.amiri(fontSize: 21.5, height: 1.88, color: AppColors.textDark),
+                                        recognizer: TapGestureRecognizer()
+                                          ..onTap = () => widget.onDesignCard("$text ﴿$num﴾\n[$sName]"),
+                                      ),
+                                      TextSpan(
+                                        text: " ﴿$num﴾ ",
+                                        style: GoogleFonts.amiri(fontSize: 18, height: 1.88, color: AppColors.accentGold, fontWeight: FontWeight.bold),
+                                      ),
+                                    ];
+                                  }).toList(),
+                                ),
                               ),
                             ),
-                          ),
+                          ],
                         ),
-                      ],
+                      ),
+                    );
+                  },
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(14, 2, 14, 8),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    TextButton.icon(
+                      onPressed: _currentPage > 0 ? () => _pageController?.previousPage(duration: const Duration(milliseconds: 220), curve: Curves.easeOut) : null,
+                      icon: const Icon(Icons.arrow_back_ios, size: 15),
+                      label: Text('السابقة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
                     ),
-                  ),
-                );
-              },
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                TextButton.icon(
-                  onPressed: _currentPage > 0 ? () => _pageController.previousPage(duration: const Duration(milliseconds: 250), curve: Curves.easeOut) : null,
-                  icon: const Icon(Icons.arrow_back_ios, size: 16),
-                  label: Text('الصفحة السابقة', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
+                    Text('${_currentPage + 1} / ${_pages.length}', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: AppColors.primaryDark, fontSize: 13)),
+                    TextButton.icon(
+                      onPressed: _currentPage < _pages.length - 1 ? () => _pageController?.nextPage(duration: const Duration(milliseconds: 220), curve: Curves.easeOut) : null,
+                      icon: const Icon(Icons.arrow_forward_ios, size: 15),
+                      label: Text('التالية', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, fontSize: 13)),
+                    ),
+                  ],
                 ),
-                Text('${_currentPage + 1} / ${_pages.length}', style: GoogleFonts.cairo(fontWeight: FontWeight.bold, color: AppColors.primaryDark)),
-                TextButton.icon(
-                  onPressed: _currentPage < _pages.length - 1 ? () => _pageController.nextPage(duration: const Duration(milliseconds: 250), curve: Curves.easeOut) : null,
-                  icon: const Icon(Icons.arrow_forward_ios, size: 16),
-                  label: Text('الصفحة التالية', style: GoogleFonts.cairo(fontWeight: FontWeight.bold)),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }
