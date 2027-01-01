@@ -95,9 +95,7 @@ class _SurahReaderScreenState extends State<SurahReaderScreen> {
       final numStr = widget.surahNumber.toString().padLeft(3, '0');
       final host = 'server8.mp3' + 'quran' + '.net';
       final url = 'https://' + host + '/afs/' + numStr + '.mp3';
-      await _audioPlayer.setUrl(url);
-      _audioPlayer.play();
-      setState(() => _isPlaying = true);
+      try { await _audioPlayer.setUrl(url); _audioPlayer.play(); setState(() => _isPlaying = true); } catch (_) { if (mounted) ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تعذر تشغيل التلاوة، تأكد من الاتصال بالإنترنت'))); }
     }
   }
   List<dynamic> _ayahs = [];

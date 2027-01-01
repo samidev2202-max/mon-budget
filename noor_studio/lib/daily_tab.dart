@@ -162,7 +162,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
         const NotificationDetails(android: testDetails),
       );
     } else {
-      await _notificationsPlugin.cancelAll();
+      for (int id = 1; id <= 5; id++) { await _notificationsPlugin.cancel(id); }
       if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('تم إيقاف تنبيهات الصلاة 🔕', style: GoogleFonts.cairo()), backgroundColor: AppColors.primaryEmerald),
@@ -514,7 +514,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
   "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
   "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
   "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ"
-]; await _notificationsPlugin.show(99, null, all[math.Random().nextInt(all.length)], const NotificationDetails(android: AndroidNotificationDetails("doaa_channel", "أذكار وأدعية", importance: Importance.max, priority: Priority.max, styleInformation: BigTextStyleInformation("")))); }),
+]; await _notificationsPlugin.show(99, null, all[math.Random().nextInt(all.length)], _buildDoaaNotifDetails(all[0])); }),
       ListTile(leading: const Icon(Icons.timer_rounded, color: AppColors.accentGold), title: Text("تجربة بعد 10 ثواني ⏱️", style: GoogleFonts.cairo(fontSize: 14, fontWeight: FontWeight.bold)), onTap: () async { Navigator.pop(ctx); final all = [
   "سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ",
   "اللَّهُمَّ صَلِّ وَسَلِّمْ وَبَارِكْ عَلَى نَبِيِّنَا مُحَمَّدٍ ﷺ",
@@ -524,7 +524,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
   "يَا حَيُّ يَا قَيُّومُ بِرَحْمَتِكَ أَسْتَغِيثُ أَصْلِحْ لِي شَأْنِي كُلَّهُ وَلَا تَكِلْنِي إِلَى نَفْسِي طَرْفَةَ عَيْنٍ",
   "اللَّهُمَّ إِنَّكَ عَفُوٌّ تُحِبُّ الْعَفْوَ فَاعْفُ عَنِّي",
   "لَا حَوْلَ وَلَا قُوَّةَ إِلَّا بِاللَّهِ الْعَلِيِّ الْعَظِيمِ"
-]; await _notificationsPlugin.zonedSchedule(98, null, all[math.Random().nextInt(all.length)], tz.TZDateTime.now(tz.local).add(const Duration(seconds: 10)), const NotificationDetails(android: AndroidNotificationDetails("doaa_channel", "أذكار وأدعية", importance: Importance.max, priority: Priority.max, styleInformation: BigTextStyleInformation(""))), androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle); }),
+]; await _notificationsPlugin.zonedSchedule(98, null, all[math.Random().nextInt(all.length)], tz.TZDateTime.now(tz.local).add(const Duration(seconds: 10)), _buildDoaaNotifDetails(all[0]), androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle); }),
     ]))));
   }
 
@@ -628,6 +628,8 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
           padding: const EdgeInsets.all(16),
           sliver: SliverList(
             delegate: SliverChildListDelegate([
+              const SizedBox(height: 10),
+              _buildPrayerTrackerCard(),
               const SizedBox(height: 14),
               _buildTasbihCard(),
               const SizedBox(height: 20),
@@ -671,6 +673,8 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
           Row(
             mainAxisAlignment: MainAxisAlignment.end,
             children: [
+              TextButton.icon(onPressed: () { Clipboard.setData(ClipboardData(text: duaa)); ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم نسخ الذكر بنجاح', style: GoogleFonts.cairo()), duration: const Duration(seconds: 1))); }, icon: const Icon(Icons.copy_rounded, size: 18, color: AppColors.accentGold), label: Text('نسخ', style: GoogleFonts.cairo(color: AppColors.primaryDark, fontWeight: FontWeight.bold, fontSize: 13))),
+              const SizedBox(width: 8),
               TextButton.icon(onPressed: () => widget.onDesignCardFromDuaa(duaa), icon: const Icon(Icons.auto_awesome, size: 18, color: AppColors.primaryEmerald), label: Text('صممها كبطاقة للمشاركة', style: GoogleFonts.cairo(color: AppColors.primaryEmerald, fontWeight: FontWeight.bold, fontSize: 13))),
             ],
           ),
