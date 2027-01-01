@@ -35,7 +35,7 @@ class NoorStudioApp extends StatelessWidget {
         textTheme: GoogleFonts.cairoTextTheme(),
         useMaterial3: true,
       ),
-      home: const MainNavigationScreen(),
+      home: const SplashScreen(),
     );
   }
 }
@@ -109,6 +109,53 @@ class _MainNavigationScreenState extends State<MainNavigationScreen> {
             ],
           ),
         ],
+      ),
+    );
+  }
+}
+
+class SplashScreen extends StatefulWidget {
+  const SplashScreen({super.key});
+  @override
+  State<SplashScreen> createState() => _SplashScreenState();
+}
+
+class _SplashScreenState extends State<SplashScreen> {
+  @override
+  void initState() {
+    super.initState();
+    Future.delayed(const Duration(milliseconds: 1600), () {
+      if (mounted) {
+        Navigator.pushReplacement(context, MaterialPageRoute(builder: (_) => const MainNavigationScreen()));
+      }
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: AppColors.primaryDark,
+      body: Center(
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Container(
+              width: 120,
+              height: 120,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.primaryEmerald,
+                border: Border.all(color: AppColors.accentGold, width: 3),
+                boxShadow: [BoxShadow(color: AppColors.accentGold.withOpacity(0.35), blurRadius: 24)],
+              ),
+              child: const Icon(Icons.mosque_rounded, color: AppColors.accentGold, size: 64),
+            ),
+            const SizedBox(height: 22),
+            Text('نور وذكر', style: GoogleFonts.amiri(fontSize: 36, fontWeight: FontWeight.bold, color: AppColors.lightGold)),
+            const SizedBox(height: 6),
+            Text('رفيقك اليومي للقرآن والصلاة والأذكار', style: GoogleFonts.cairo(fontSize: 13, color: Colors.white70)),
+          ],
+        ),
       ),
     );
   }

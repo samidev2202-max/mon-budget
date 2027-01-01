@@ -278,9 +278,9 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
       builder: (context, constraints) {
         final double usableHeight = (constraints.maxHeight - 145).clamp(360, 950);
         final double usableWidth = (constraints.maxWidth - 52).clamp(250, 620);
-        final int charsPerLine = (usableWidth / 9.2).floor();
-        final int linesPerPage = (usableHeight / 34.5).floor();
-        final int capacity = (charsPerLine * linesPerPage * 0.92).floor().clamp(480, 1200);
+        final int charsPerLine = (usableWidth / 8.0).floor();
+        final int linesPerPage = (usableHeight / 28.5).floor();
+        final int capacity = (charsPerLine * linesPerPage * 0.96).floor().clamp(580, 1400);
 
         _buildMushafPages(capacity);
         final activeSurahName = _getSurahNameAtPage(_currentPage);
@@ -366,13 +366,13 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                                     return [
                                       TextSpan(
                                         text: "$text ",
-                                        style: GoogleFonts.amiri(fontSize: 20.5, height: 1.72, color: AppColors.textDark),
+                                        style: GoogleFonts.amiri(fontSize: 19.5, height: 1.56, color: AppColors.textDark),
                                         recognizer: TapGestureRecognizer()
                                           ..onTap = () => widget.onDesignCard("$text ﴿$num﴾\n[$sName]"),
                                       ),
                                       TextSpan(
                                         text: " ﴿$num﴾ ",
-                                        style: GoogleFonts.amiri(fontSize: 17, height: 1.72, color: AppColors.accentGold, fontWeight: FontWeight.bold),
+                                        style: GoogleFonts.amiri(fontSize: 16.5, height: 1.56, color: AppColors.accentGold, fontWeight: FontWeight.bold),
                                       ),
                                     ];
                                   }).toList(),

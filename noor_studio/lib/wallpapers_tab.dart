@@ -110,7 +110,7 @@ class _WallpapersTabState extends State<WallpapersTab> {
     'photo-1476514525535-07fb3b4ae5f1',
     'photo-1507608616759-54f48f0af0ee',
     'photo-1580418827493-f2b22c0a76cb',
-    'photo-1564769610726-59cead6a6f64',
+    'photo-1518684079-3c830dcef090',
     'photo-1524413840807-0c3cb6fa808d',
     'photo-1545569341-9eb8b30979d9',
     'photo-1492571350019-22de08371fd3',

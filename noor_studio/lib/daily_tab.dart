@@ -202,7 +202,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
         'توقيت الصلاة في $_cityName',
         tzTime,
         notifDetails,
-        androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
+        androidScheduleMode: AndroidScheduleMode.alarmClock,
         matchDateTimeComponents: DateTimeComponents.time,
       );
     }
@@ -276,6 +276,20 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
             height: 360,
             child: Column(
               children: [
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () async {
+                      Navigator.pop(context);
+                      await _detectGpsLocation(showFeedback: true);
+                      await _schedulePrayerNotifications();
+                    },
+                    icon: const Icon(Icons.my_location, color: AppColors.primaryDark, size: 18),
+                    label: Text('تحديد موقعي الحالي تلقائياً (GPS)', style: GoogleFonts.cairo(color: AppColors.primaryDark, fontWeight: FontWeight.bold, fontSize: 13)),
+                    style: ElevatedButton.styleFrom(backgroundColor: AppColors.accentGold, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                  ),
+                ),
+                const SizedBox(height: 8),
                 TextField(
                   controller: searchController,
                   decoration: InputDecoration(
@@ -492,7 +506,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
     final now = tz.TZDateTime.now(tz.local);
     for (int i = 1; i <= 10; i++) {
       final msg = all[rnd.nextInt(all.length)];
-      await _notificationsPlugin.zonedSchedule(200 + i, 'ذكر ودعاء 🌿', msg, now.add(Duration(hours: hours * i)), _buildDoaaNotifDetails(msg), androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle);
+      await _notificationsPlugin.zonedSchedule(200 + i, 'ذكر ودعاء 🌿', msg, now.add(Duration(hours: hours * i)), _buildDoaaNotifDetails(msg), androidScheduleMode: AndroidScheduleMode.alarmClock);
     }
   }
 
