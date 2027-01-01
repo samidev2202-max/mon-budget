@@ -23,7 +23,7 @@ class _WallpapersTabState extends State<WallpapersTab> {
     'photo-1609599006353-e629aaabfeae',
     'photo-1580418827493-f2b22c0a76cb',
     'photo-1566438480900-0609be27a4be',
-    'photo-1575936123452-b67c3203c357',
+    'photo-1585036156171-384164a8c675',
     'photo-1512453979798-5ea266f8880c',
     'photo-1518684079-3c830dcef090',
     'photo-1548013146-72479768bada',
@@ -110,10 +110,11 @@ class _WallpapersTabState extends State<WallpapersTab> {
     'photo-1476514525535-07fb3b4ae5f1',
     'photo-1507608616759-54f48f0af0ee',
     'photo-1528164344705-47542687000d',
-    'photo-1493976040374-85c8e12f0c0e',
+    'photo-1564769610726-59cead6a6f64',
     'photo-1524413840807-0c3cb6fa808d',
     'photo-1545569341-9eb8b30979d9',
     'photo-1492571350019-22de08371fd3',
+    'photo-1519817650390-64a93db51149',
   ];
 
   bool _isSharing = false;

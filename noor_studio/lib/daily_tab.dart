@@ -529,7 +529,9 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
   Widget build(BuildContext context) {
     final currentCategory = kDuaaCategories[_selectedCategoryIndex];
     final hDate = HijriCalendar.now();
-    final todayFormatted = _toWesternDigits('${hDate.hDay}/${hDate.hMonth}/${hDate.hYear} هـ  •  ${DateFormat('yyyy/MM/dd', 'en_US').format(DateTime.now())}');
+    const hMonths = ['محرم', 'صفر', 'ربيع الأول', 'ربيع الثاني', 'جمادى الأولى', 'جمادى الآخرة', 'رجب', 'شعبان', 'رمضان', 'شوال', 'ذو القعدة', 'ذو الحجة'];
+    final hMonthName = hMonths[(hDate.hMonth - 1).clamp(0, 11)];
+    final todayFormatted = _toWesternDigits('${hDate.hDay} $hMonthName ${hDate.hYear} هـ  •  ${DateFormat('yyyy/MM/dd', 'en_US').format(DateTime.now())}');
 
     return CustomScrollView(
       slivers: [
