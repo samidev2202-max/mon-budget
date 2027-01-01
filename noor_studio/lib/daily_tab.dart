@@ -122,6 +122,9 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
     }
     _detectGpsLocation();
     await _schedulePrayerNotifications();
+    final savedDoaaHours = prefs.getInt('doaa_interval_hours') ?? 1;
+    if (mounted) setState(() => _doaaIntervalHours = savedDoaaHours);
+    await _scheduleDoaaNotifications(savedDoaaHours);
   }
 
   Future<void> _saveCity(String name, double lat, double lng) async {
@@ -494,7 +497,7 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
     final now = tz.TZDateTime.now(tz.local);
     for (int i = 1; i <= 10; i++) {
       final msg = all[rnd.nextInt(all.length)];
-      await _notificationsPlugin.zonedSchedule(200 + i, null, msg, now.add(Duration(hours: hours * i)), _buildDoaaNotifDetails(msg), androidScheduleMode: AndroidScheduleMode.inexactAllowWhileIdle);
+      await _notificationsPlugin.zonedSchedule(200 + i, 'ذكر ودعاء 🌿', msg, now.add(Duration(hours: hours * i)), _buildDoaaNotifDetails(msg), androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle);
     }
   }
 

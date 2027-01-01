@@ -120,7 +120,7 @@ class _CardStudioTabState extends State<CardStudioTab> {
     'photo-1501785888041-af3ef285b470',
     'photo-1476514525535-07fb3b4ae5f1',
     'photo-1507608616759-54f48f0af0ee',
-    'photo-1528164344705-47542687000d',
+    'photo-1590076215667-875d4ef2d7de',
     'photo-1564769610726-59cead6a6f64',
     'photo-1524413840807-0c3cb6fa808d',
     'photo-1545569341-9eb8b30979d9',
