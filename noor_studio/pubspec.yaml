@@ -37,6 +37,8 @@ dev_dependencies:
 
 flutter:
   uses-material-design: true
+  assets:
+    - assets/quran.json
 
 dependency_overrides:
   geolocator_android: 4.5.5
