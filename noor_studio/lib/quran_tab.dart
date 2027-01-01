@@ -161,42 +161,32 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     return count;
   }
 
-  String _lastDims = '';
+  bool _builtOnce = false;
 
   void _buildMushafPages(double maxWidth, double maxHeight) {
-    final dimsKey = '${maxWidth.round()}x${maxHeight.round()}';
-    if (_lastDims == dimsKey && _pages.isNotEmpty) return;
-    _lastDims = dimsKey;
+    if (_builtOnce && _pages.isNotEmpty) return;
+    _builtOnce = true;
 
-    final int charsPerLine = (maxWidth / 9.8).floor().clamp(26, 55);
-    final int linesPerPage = (maxHeight / 41.0).floor().clamp(8, 22);
-    final int maxLetters = (charsPerLine * linesPerPage * 0.86).floor().clamp(360, 950);
-
+    const int maxLetters = 575;
     final List<List<Map<String, dynamic>>> allPages = [];
     final Map<int, int> startMap = {};
-    List<Map<String, dynamic>> current = [];
-    int used = 0;
 
     for (final s in widget.surahs) {
       final int sNum = s['number'];
       final String sName = s['name'];
       final List<dynamic> ayahs = s['ayahs'];
-      final int firstCost = ayahs.isNotEmpty ? _visualLen(ayahs[0]['text'].toString()) + 5 : 40;
 
-      if (used + 95 + firstCost > maxLetters && current.isNotEmpty) {
-        allPages.add(current);
-        current = [];
-        used = 0;
-      }
       startMap[sNum] = allPages.length;
-      current.add({'type': 'header', 'surahNumber': sNum, 'surahName': sName});
-      used += 90;
+      List<Map<String, dynamic>> current = [
+        {'type': 'header', 'surahNumber': sNum, 'surahName': sName}
+      ];
+      int used = 65;
 
       for (final a in ayahs) {
         final String txt = a['text'].toString();
         final int aNum = a['numberInSurah'];
-        final int cost = _visualLen(txt) + 5;
-        if (used + cost > maxLetters && current.isNotEmpty) {
+        final int cost = _visualLen(txt) + 4;
+        if (used + cost > maxLetters && current.length > 1) {
           allPages.add(current);
           current = [];
           used = 0;
@@ -204,8 +194,10 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
         current.add({'type': 'ayah', 'surahNumber': sNum, 'surahName': sName, 'text': txt, 'num': aNum});
         used += cost;
       }
+      if (current.isNotEmpty) {
+        allPages.add(current);
+      }
     }
-    if (current.isNotEmpty) allPages.add(current);
 
     _pages = allPages;
     _surahStartPage = startMap;
@@ -372,13 +364,13 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                                     return [
                                       TextSpan(
                                         text: "$text ",
-                                        style: GoogleFonts.amiri(fontSize: 20.5, height: 1.95, color: AppColors.textDark),
+                                        style: GoogleFonts.amiri(fontSize: 19.5, height: 1.88, color: AppColors.textDark),
                                         recognizer: TapGestureRecognizer()
                                           ..onTap = () => widget.onDesignCard("$text ﴿$num﴾\n[$sName]"),
                                       ),
                                       TextSpan(
                                         text: " ﴿$num﴾ ",
-                                        style: GoogleFonts.amiri(fontSize: 17.0, height: 1.95, color: AppColors.accentGold, fontWeight: FontWeight.bold),
+                                        style: GoogleFonts.amiri(fontSize: 16.5, height: 1.88, color: AppColors.accentGold, fontWeight: FontWeight.bold),
                                       ),
                                     ];
                                   }).toList(),
