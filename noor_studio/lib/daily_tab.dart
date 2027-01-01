@@ -504,9 +504,11 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
 ];
     final rnd = math.Random();
     final now = tz.TZDateTime.now(tz.local);
-    for (int i = 1; i <= 10; i++) {
+    final nextFullHour = tz.TZDateTime(tz.local, now.year, now.month, now.day, now.hour + 1, 0, 0);
+    for (int i = 0; i < 12; i++) {
       final msg = all[rnd.nextInt(all.length)];
-      await _notificationsPlugin.zonedSchedule(200 + i, 'ذكر ودعاء 🌿', msg, now.add(Duration(hours: hours * i)), _buildDoaaNotifDetails(msg), androidScheduleMode: AndroidScheduleMode.alarmClock);
+      final targetTime = nextFullHour.add(Duration(hours: hours * i));
+      await _notificationsPlugin.zonedSchedule(200 + i, 'ذكر ودعاء 🌿', msg, targetTime, _buildDoaaNotifDetails(msg), androidScheduleMode: AndroidScheduleMode.alarmClock);
     }
   }
 
