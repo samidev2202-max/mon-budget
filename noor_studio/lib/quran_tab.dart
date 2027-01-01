@@ -96,7 +96,7 @@ class _QuranTabState extends State<QuranTab> {
                                 Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
-                                    Text('متابعة القراءة من حيث توقفت', style: GoogleFonts.cairo(color: AppColors.lightGold, fontSize: 12, fontWeight: FontWeight.bold)),
+                                    Text('متابعة القراءة المحفوظة', style: GoogleFonts.cairo(color: AppColors.lightGold, fontSize: 12, fontWeight: FontWeight.bold)),
                                     Text('$_savedSurahName • صفحة ${_savedPage! + 1}', style: GoogleFonts.amiri(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
                                   ],
                                 ),
@@ -152,9 +152,18 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   int? _playingSurahNum;
   int _lastCapacity = 0;
 
-  void _buildMushafPages(int maxCharsPerPage) {
-    if (_lastCapacity == maxCharsPerPage && _pages.isNotEmpty) return;
-    _lastCapacity = maxCharsPerPage;
+  int _visualLen(String s) {
+    int count = 0;
+    for (final code in s.runes) {
+      if ((code >= 0x064B && code <= 0x065F) || code == 0x0670 || (code >= 0x06D6 && code <= 0x06ED)) continue;
+      count++;
+    }
+    return count;
+  }
+
+  void _buildMushafPages(int maxLettersPerPage) {
+    if (_lastCapacity == maxLettersPerPage && _pages.isNotEmpty) return;
+    _lastCapacity = maxLettersPerPage;
     final List<List<Map<String, dynamic>>> allPages = [];
     final Map<int, int> startMap = {};
     List<Map<String, dynamic>> current = [];
@@ -164,21 +173,22 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
       final int sNum = s['number'];
       final String sName = s['name'];
       final List<dynamic> ayahs = s['ayahs'];
+      final int firstAyahCost = ayahs.isNotEmpty ? _visualLen(ayahs[0]['text'].toString()) + 5 : 40;
 
-      if (used + 160 > maxCharsPerPage && current.isNotEmpty) {
+      if (used + 95 + firstAyahCost > maxLettersPerPage && current.isNotEmpty) {
         allPages.add(current);
         current = [];
         used = 0;
       }
       startMap[sNum] = allPages.length;
       current.add({'type': 'header', 'surahNumber': sNum, 'surahName': sName});
-      used += 140;
+      used += 85;
 
       for (final a in ayahs) {
         final String txt = a['text'].toString();
         final int aNum = a['numberInSurah'];
-        final int cost = txt.length + 7;
-        if (used + cost > maxCharsPerPage && current.isNotEmpty) {
+        final int cost = _visualLen(txt) + 5;
+        if (used + cost > maxLettersPerPage && current.isNotEmpty) {
           allPages.add(current);
           current = [];
           used = 0;
@@ -201,7 +211,6 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     _currentPage = target;
     _pageController?.dispose();
     _pageController = PageController(initialPage: _currentPage);
-    _saveBookmark(_currentPage, showNotice: false);
   }
 
   String _getSurahNameAtPage(int pageIdx) {
@@ -216,12 +225,12 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
     return items.first['surahNumber'] ?? 1;
   }
 
-  Future<void> _saveBookmark(int pageIndex, {bool showNotice = true}) async {
+  Future<void> _saveBookmark(int pageIndex) async {
     final prefs = await SharedPreferences.getInstance();
     final sName = _getSurahNameAtPage(pageIndex);
     await prefs.setInt('mushaf_bookmark_page', pageIndex);
     await prefs.setString('mushaf_bookmark_surah', sName);
-    if (showNotice && mounted) {
+    if (mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text('تم حفظ علامة التوقف: $sName - صفحة ${pageIndex + 1}', style: GoogleFonts.cairo()),
@@ -267,11 +276,11 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final double usableHeight = (constraints.maxHeight - 170).clamp(320, 900);
-        final double usableWidth = (constraints.maxWidth - 60).clamp(240, 600);
-        final int charsPerLine = (usableWidth / 12.2).floor();
-        final int linesPerPage = (usableHeight / 42.0).floor();
-        final int capacity = (charsPerLine * linesPerPage * 0.88).floor().clamp(450, 1400);
+        final double usableHeight = (constraints.maxHeight - 145).clamp(360, 950);
+        final double usableWidth = (constraints.maxWidth - 52).clamp(250, 620);
+        final int charsPerLine = (usableWidth / 9.2).floor();
+        final int linesPerPage = (usableHeight / 34.5).floor();
+        final int capacity = (charsPerLine * linesPerPage * 0.92).floor().clamp(480, 1200);
 
         _buildMushafPages(capacity);
         final activeSurahName = _getSurahNameAtPage(_currentPage);
@@ -283,7 +292,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
             iconTheme: const IconThemeData(color: Colors.white),
             actions: [
               IconButton(
-                onPressed: () => _saveBookmark(_currentPage, showNotice: true),
+                onPressed: () => _saveBookmark(_currentPage),
                 icon: const Icon(Icons.bookmark_add_rounded, color: AppColors.accentGold, size: 28),
                 tooltip: 'حفظ علامة التوقف',
               ),
@@ -300,22 +309,18 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                 child: PageView.builder(
                   controller: _pageController,
                   itemCount: _pages.length,
-                  onPageChanged: (idx) {
-                    setState(() => _currentPage = idx);
-                    _saveBookmark(idx, showNotice: false);
-                  },
+                  onPageChanged: (idx) => setState(() => _currentPage = idx),
                   itemBuilder: (context, pageIdx) {
                     final items = _pages[pageIdx];
                     return Padding(
-                      padding: const EdgeInsets.fromLTRB(12, 10, 12, 4),
+                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 2),
                       child: Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                         decoration: BoxDecoration(
                           color: Colors.white,
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: AppColors.accentGold.withOpacity(0.7), width: 1.8),
-                          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.05), blurRadius: 8, offset: const Offset(0, 3))],
+                          border: Border.all(color: AppColors.accentGold.withOpacity(0.75), width: 1.8),
                         ),
                         child: Column(
                           children: [
@@ -326,7 +331,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                                 Text('صفحة ${pageIdx + 1} من ${_pages.length}', style: GoogleFonts.cairo(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.accentGold)),
                               ],
                             ),
-                            const Divider(height: 12),
+                            const Divider(height: 10),
                             Expanded(
                               child: RichText(
                                 textAlign: TextAlign.justify,
@@ -339,17 +344,17 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                                           alignment: PlaceholderAlignment.middle,
                                           child: Container(
                                             width: double.infinity,
-                                            margin: const EdgeInsets.symmetric(vertical: 6),
-                                            padding: const EdgeInsets.symmetric(vertical: 5, horizontal: 12),
+                                            margin: const EdgeInsets.symmetric(vertical: 4),
+                                            padding: const EdgeInsets.symmetric(vertical: 4, horizontal: 10),
                                             decoration: BoxDecoration(
                                               gradient: const LinearGradient(colors: [AppColors.primaryDark, AppColors.primaryEmerald]),
-                                              borderRadius: BorderRadius.circular(12),
+                                              borderRadius: BorderRadius.circular(10),
                                               border: Border.all(color: AppColors.accentGold, width: 1.2),
                                             ),
                                             child: Text(
                                               it['surahName'],
                                               textAlign: TextAlign.center,
-                                              style: GoogleFonts.amiri(fontSize: 19, fontWeight: FontWeight.bold, color: AppColors.lightGold),
+                                              style: GoogleFonts.amiri(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.lightGold),
                                             ),
                                           ),
                                         ),
@@ -361,13 +366,13 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                                     return [
                                       TextSpan(
                                         text: "$text ",
-                                        style: GoogleFonts.amiri(fontSize: 21.5, height: 1.88, color: AppColors.textDark),
+                                        style: GoogleFonts.amiri(fontSize: 20.5, height: 1.72, color: AppColors.textDark),
                                         recognizer: TapGestureRecognizer()
                                           ..onTap = () => widget.onDesignCard("$text ﴿$num﴾\n[$sName]"),
                                       ),
                                       TextSpan(
                                         text: " ﴿$num﴾ ",
-                                        style: GoogleFonts.amiri(fontSize: 18, height: 1.88, color: AppColors.accentGold, fontWeight: FontWeight.bold),
+                                        style: GoogleFonts.amiri(fontSize: 17, height: 1.72, color: AppColors.accentGold, fontWeight: FontWeight.bold),
                                       ),
                                     ];
                                   }).toList(),
@@ -382,7 +387,7 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(14, 2, 14, 8),
+                padding: const EdgeInsets.fromLTRB(14, 0, 14, 6),
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
