@@ -103,10 +103,6 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
     final savedLat = prefs.getDouble('saved_city_lat');
     final savedLng = prefs.getDouble('saved_city_lng');
     final savedNotif = prefs.getBool('prayer_notif_enabled') ?? true;
-    final todayKey = DateFormat('yyyy-MM-dd', 'en_US').format(DateTime.now());
-    for (final k in ['fajr', 'dhuhr', 'asr', 'maghrib', 'isha']) {
-      _donePrayers[k] = prefs.getBool('done_${todayKey}_$k') ?? false;
-    }
 
     if (mounted) {
       setState(() {
