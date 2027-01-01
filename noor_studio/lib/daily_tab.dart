@@ -366,25 +366,10 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
   }
 
   Future<void> _showQiblaDialog() async {
-    final perm = await Permission.locationWhenInUse.request();
-    if (perm.isGranted) {
-      try {
-        final pos = await Geolocator.getCurrentPosition(
-          desiredAccuracy: LocationAccuracy.medium, timeLimit: const Duration(seconds: 4),
-        );
-        if (mounted) {
-          setState(() {
-            _lat = pos.latitude;
-            _lng = pos.longitude;
-            if (_cityName == 'مكة المكرمة') _cityName = 'موقعي الحالي (GPS)';
-            _updateCalculations();
-          });
-          await _saveCity(_cityName, _lat, _lng);
-        }
-      } catch (_) {}
-    }
-    if (!mounted) return;
     double? smoothHeading;
+    if (_cityName == 'مكة المكرمة') {
+      _detectGpsLocation();
+    }
 
     showDialog(
       context: context,
@@ -398,33 +383,18 @@ class _DailyCompanionTabState extends State<DailyCompanionTab> {
             stream: FlutterCompass.events,
             builder: (context, snapshot) {
               final qiblaDeg = _toWesternDigits(_qiblaDirection.toStringAsFixed(0));
-              if (!snapshot.hasData) {
-                return Center(
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      const CircularProgressIndicator(color: AppColors.accentGold),
-                      const SizedBox(height: 16),
-                      Text('جاري تشغيل البوصلة...\nزاوية القبلة: $qiblaDeg°', textAlign: TextAlign.center, style: const TextStyle(color: Colors.white)),
-                    ],
-                  ),
-                );
-              }
-              final rawVal = snapshot.data?.heading;
-              if (rawVal == null) {
-                return Center(child: Text("مستشعر البوصلة غير مدعوم على هذا الجهاز", style: GoogleFonts.cairo(color: Colors.white)));
-              }
+              final rawVal = snapshot.data?.heading ?? 0.0;
               double rawHeading = (rawVal + 360) % 360;
               if (smoothHeading == null) {
                 smoothHeading = rawHeading;
               } else {
                 double delta = ((rawHeading - smoothHeading! + 540) % 360) - 180;
-                smoothHeading = (smoothHeading! + delta * 0.15 + 360) % 360;
+                smoothHeading = (smoothHeading! + delta * 0.18 + 360) % 360;
               }
 
               double normalizedHeading = smoothHeading!;
               double diff = (_qiblaDirection - normalizedHeading + 540) % 360 - 180;
-              bool isAligned = diff.abs() < 3.0;
+              bool isAligned = snapshot.hasData && diff.abs() < 3.0;
               double dialRotation = -normalizedHeading * (math.pi / 180);
               double qiblaAngleOnDial = _qiblaDirection * (math.pi / 180);
 
