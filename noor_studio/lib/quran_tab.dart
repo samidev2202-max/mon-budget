@@ -152,49 +152,69 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   int? _playingSurahNum;
   int _lastCapacity = 0;
 
-  int _visualLen(String s) {
-    int count = 0;
-    for (final code in s.runes) {
-      if ((code >= 0x064B && code <= 0x065F) || code == 0x0670 || (code >= 0x06D6 && code <= 0x06ED)) continue;
-      count++;
+  double _measureItemsHeight(List<Map<String, dynamic>> items, double maxWidth) {
+    double headersHeight = 0;
+    final List<InlineSpan> spans = [];
+    for (final it in items) {
+      if (it['type'] == 'header') {
+        headersHeight += 48.0;
+      } else {
+        spans.add(TextSpan(
+          text: "${it['text']} ",
+          style: GoogleFonts.amiriQuran(fontSize: 21.0, height: 1.95, color: AppColors.textDark),
+        ));
+        spans.add(TextSpan(
+          text: " ﴿${it['num']}﴾ ",
+          style: GoogleFonts.amiri(fontSize: 17.0, height: 1.95, color: AppColors.accentGold, fontWeight: FontWeight.bold),
+        ));
+      }
     }
-    return count;
+    if (spans.isEmpty) return headersHeight;
+    final tp = TextPainter(
+      text: TextSpan(children: spans),
+      textAlign: TextAlign.justify,
+      textDirection: TextDirection.rtl,
+    )..layout(maxWidth: maxWidth);
+    return headersHeight + tp.height;
   }
 
-  void _buildMushafPages(int maxLettersPerPage) {
-    if (_lastCapacity == maxLettersPerPage && _pages.isNotEmpty) return;
-    _lastCapacity = maxLettersPerPage;
+  String _lastDims = '';
+
+  void _buildMushafPages(double maxWidth, double maxHeight) {
+    final dimsKey = '${maxWidth.round()}x${maxHeight.round()}';
+    if (_lastDims == dimsKey && _pages.isNotEmpty) return;
+    _lastDims = dimsKey;
+
     final List<List<Map<String, dynamic>>> allPages = [];
     final Map<int, int> startMap = {};
     List<Map<String, dynamic>> current = [];
-    int used = 0;
 
     for (final s in widget.surahs) {
       final int sNum = s['number'];
       final String sName = s['name'];
       final List<dynamic> ayahs = s['ayahs'];
-      final int firstAyahCost = ayahs.isNotEmpty ? _visualLen(ayahs[0]['text'].toString()) + 5 : 40;
 
-      if (used + 95 + firstAyahCost > maxLettersPerPage && current.isNotEmpty) {
+      final headerItem = {'type': 'header', 'surahNumber': sNum, 'surahName': sName};
+      final testWithFirst = [...current, headerItem];
+      if (ayahs.isNotEmpty) {
+        testWithFirst.add({'type': 'ayah', 'surahNumber': sNum, 'surahName': sName, 'text': ayahs[0]['text'].toString(), 'num': ayahs[0]['numberInSurah']});
+      }
+      if (current.isNotEmpty && _measureItemsHeight(testWithFirst, maxWidth) > maxHeight) {
         allPages.add(current);
         current = [];
-        used = 0;
       }
+
       startMap[sNum] = allPages.length;
-      current.add({'type': 'header', 'surahNumber': sNum, 'surahName': sName});
-      used += 85;
+      current.add(headerItem);
 
       for (final a in ayahs) {
-        final String txt = a['text'].toString();
-        final int aNum = a['numberInSurah'];
-        final int cost = _visualLen(txt) + 5;
-        if (used + cost > maxLettersPerPage && current.isNotEmpty) {
+        final item = {'type': 'ayah', 'surahNumber': sNum, 'surahName': sName, 'text': a['text'].toString(), 'num': a['numberInSurah']};
+        if (current.isNotEmpty && _measureItemsHeight([...current, item], maxWidth) > maxHeight) {
           allPages.add(current);
-          current = [];
-          used = 0;
+          current = [item];
+        } else {
+          current.add(item);
         }
-        current.add({'type': 'ayah', 'surahNumber': sNum, 'surahName': sName, 'text': txt, 'num': aNum});
-        used += cost;
       }
     }
     if (current.isNotEmpty) allPages.add(current);
@@ -276,13 +296,10 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
   Widget build(BuildContext context) {
     return LayoutBuilder(
       builder: (context, constraints) {
-        final double usableHeight = (constraints.maxHeight - 145).clamp(360, 950);
-        final double usableWidth = (constraints.maxWidth - 52).clamp(250, 620);
-        final int charsPerLine = (usableWidth / 8.0).floor();
-        final int linesPerPage = (usableHeight / 28.5).floor();
-        final int capacity = (charsPerLine * linesPerPage * 0.96).floor().clamp(580, 1400);
+        final double usableHeight = (constraints.maxHeight - 165).clamp(320, 950);
+        final double usableWidth = (constraints.maxWidth - 52).clamp(240, 620);
 
-        _buildMushafPages(capacity);
+        _buildMushafPages(usableWidth, usableHeight);
         final activeSurahName = _getSurahNameAtPage(_currentPage);
 
         return Scaffold(
@@ -366,13 +383,13 @@ class _MushafReaderScreenState extends State<MushafReaderScreen> {
                                     return [
                                       TextSpan(
                                         text: "$text ",
-                                        style: GoogleFonts.amiri(fontSize: 19.5, height: 1.56, color: AppColors.textDark),
+                                        style: GoogleFonts.amiriQuran(fontSize: 21.0, height: 1.95, color: AppColors.textDark),
                                         recognizer: TapGestureRecognizer()
                                           ..onTap = () => widget.onDesignCard("$text ﴿$num﴾\n[$sName]"),
                                       ),
                                       TextSpan(
                                         text: " ﴿$num﴾ ",
-                                        style: GoogleFonts.amiri(fontSize: 16.5, height: 1.56, color: AppColors.accentGold, fontWeight: FontWeight.bold),
+                                        style: GoogleFonts.amiri(fontSize: 17.0, height: 1.95, color: AppColors.accentGold, fontWeight: FontWeight.bold),
                                       ),
                                     ];
                                   }).toList(),
